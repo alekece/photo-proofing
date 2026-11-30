@@ -3,7 +3,7 @@
 	import { onMount, tick } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { cubicIn } from 'svelte/easing';
-	import { slide } from 'svelte/transition';
+	import { slide } from '#lib/motion.js';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { ArrowUpDown, Check, Pencil, Trash2, Users } from '@lucide/svelte';
 	import { createSessionActivity, listenForActivity } from '#lib/activity.js';
@@ -303,11 +303,7 @@
 		// Search results leave immediately; only a committed deletion animates.
 		return contacts.some((item) => item.id === id)
 			? { duration: 0 }
-			: slide(node, { duration: duration(280), easing: cubicIn });
-	}
-
-	function duration(ms: number): number {
-		return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : ms;
+			: slide(node, { duration: 280, easing: cubicIn });
 	}
 </script>
 
