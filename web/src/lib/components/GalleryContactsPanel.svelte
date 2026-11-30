@@ -12,7 +12,7 @@
 	} from '@lucide/svelte';
 	import { onDestroy, type Snippet } from 'svelte';
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
-	import { slide } from 'svelte/transition';
+	import { slide } from '#lib/motion.js';
 	import ContactForm, { type ContactDraft } from './ContactForm.svelte';
 	import ContactIdentity from './ContactIdentity.svelte';
 	import ContactNotes from './ContactNotes.svelte';
@@ -371,12 +371,6 @@
 		}
 	}
 
-	function motion(ms: number) {
-		const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-
-		return reduced && !reduced.matches ? ms : 0;
-	}
-
 	function want(contactId: string, linked: boolean) {
 		if (linked === linkedIds.has(contactId)) wanted.delete(contactId);
 		else wanted.set(contactId, linked);
@@ -504,8 +498,8 @@
 				{@const busy = writes.has(item.id)}
 				<li
 					class="min-w-0 rounded-xl border border-border bg-panel"
-					in:slide={{ duration: motion(260) }}
-					out:slide={{ duration: motion(220) }}
+					in:slide={{ duration: 260 }}
+					out:slide={{ duration: 220 }}
 				>
 					<div
 						class="group/contact grid min-h-16 items-center gap-2 p-2.5 @xl:grid-cols-[clamp(14rem,34%,22rem)_minmax(0,1fr)] @xl:gap-4"
