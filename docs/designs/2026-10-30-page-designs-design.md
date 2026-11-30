@@ -73,7 +73,8 @@ client gallery, and client 404.
   download and Download all (ZIP).
 - **Client 404:** the viewfinder "Focus not locked", shown for every
   unavailable link.
-- **Full flow:** the original prototype (git history; now replaced by `ui/prototype.html`) was the reference for how pages connect.
+- **Full flow:** the original prototype (kept in Git history) was the reference for how pages
+  connect; its later standalone replacement has since been removed.
 
 ## Approaches
 
