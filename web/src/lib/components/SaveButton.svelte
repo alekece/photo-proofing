@@ -1,5 +1,8 @@
 <script lang="ts" module>
 	export type SaveStatus = 'idle' | 'saving';
+
+	/** A save shows its spinner at least this long, so a fast one is still seen to happen. */
+	const MIN_BUSY_MS = 200;
 </script>
 
 <script lang="ts">
@@ -21,7 +24,31 @@
 		class?: string;
 	} = $props();
 
-	const busy = $derived(status !== 'idle');
+	let lingering = $state(false);
+	let startedAt = 0;
+
+	$effect.pre(() => {
+		if (status !== 'idle') {
+			startedAt = performance.now();
+			lingering = true;
+
+			return;
+		}
+
+		const remaining = MIN_BUSY_MS - (performance.now() - startedAt);
+
+		if (remaining <= 0) {
+			lingering = false;
+
+			return;
+		}
+
+		const timer = setTimeout(() => (lingering = false), remaining);
+
+		return () => clearTimeout(timer);
+	});
+
+	const busy = $derived(status !== 'idle' || lingering);
 </script>
 
 <Button
@@ -40,5 +67,5 @@
 	{/if}
 </Button>
 <span role="status" class="sr-only">
-	{status === 'saving' ? m.studio_saving() : ''}
+	{busy ? m.studio_saving() : ''}
 </span>

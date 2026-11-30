@@ -68,6 +68,32 @@ it('keeps the full settings format for a mixed branding and display save', async
 	expect(stored.studioMode).toBe('print');
 });
 
+it('saves a language change through its own route, outside the settings body', async () => {
+	const draft = { ...DEFAULT_SETTINGS, language: 'fr' as const, studioName: 'Studio' };
+	const fetcher = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async (url) =>
+		url === '/api/v1/settings/language' ? Response.json({ language: 'fr' }) : Response.json(body)
+	);
+	const stored = await new SettingsApi(fetcher as typeof fetch).save(draft, DEFAULT_SETTINGS);
+	const writes = fetcher.mock.calls.map(([url, init]) => [url, JSON.parse(String(init?.body))]);
+
+	expect(writes).toEqual([
+		['/api/v1/settings/language', { language: 'fr' }],
+		['/api/v1/settings', expect.not.objectContaining({ language: expect.anything() })]
+	]);
+	expect(stored.language).toBe('fr');
+});
+
+it('saves a language-only change without rewriting the other settings', async () => {
+	const fetcher = vi.fn().mockResolvedValue(Response.json({ language: 'fr' }));
+	const stored = await new SettingsApi(fetcher).save(
+		{ ...DEFAULT_SETTINGS, language: 'fr' },
+		DEFAULT_SETTINGS
+	);
+
+	expect(fetcher.mock.calls.map(([url]) => url)).toEqual(['/api/v1/settings/language']);
+	expect(stored).toEqual({ ...DEFAULT_SETTINGS, language: 'fr' });
+});
+
 it('maps the API settings and rejects a malformed body', () => {
 	expect(parseSettings(body)).toEqual({
 		language: 'en',

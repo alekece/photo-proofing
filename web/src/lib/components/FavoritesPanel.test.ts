@@ -42,7 +42,8 @@ it('opens the photographer thread from a favorite photo', async () => {
 						editable: false
 					}
 				]);
-			if (url.endsWith('/comments')) return Response.json([]);
+			if (url.endsWith('/comments'))
+				return Response.json([{ photo_id: 'p1', count: 1, latest_body: 'Summary only' }]);
 			return Response.json([photo('p1', true)]);
 		})
 	);
@@ -200,6 +201,7 @@ describe('FavoritesPanel', () => {
 		await user.click(await screen.findByRole('button', { name: 'Open p1.jpg' }));
 		const viewer = within(screen.getByRole('dialog'));
 		await user.click(viewer.getByRole('button', { name: /next/i }));
+		await user.click(viewer.getByRole('button', { name: /comments/i }));
 		await user.type(viewer.getByRole('textbox'), 'Keep the original crop');
 
 		change([first, second, { ...photo('new', true), favorited_at: '2026-11-06T09:00:00Z' }]);

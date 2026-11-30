@@ -67,12 +67,15 @@ afterEach(() => {
 });
 
 describe('GallerySettingsPanel', () => {
-	it('shows an empty numeric allowance and does not request preview media', () => {
+	it('marks an empty allowance as unlimited and does not request preview media', () => {
 		setup({ hero_id: 'p1' });
-		const allowance = screen.getByRole('spinbutton', { name: 'Included photos' });
+		const allowance = screen.getByRole('spinbutton', {
+			name: 'Included photos',
+			description: 'Leave empty or enter 0 for no limit.'
+		});
 
 		expect(allowance).toHaveProperty('value', '');
-		expect(allowance.hasAttribute('placeholder')).toBe(false);
+		expect(allowance.getAttribute('placeholder')).toBe('–');
 		expect(screen.queryByRole('region', { name: 'Client preview' })).toBeNull();
 		expect(fetch).not.toHaveBeenCalled();
 	});
@@ -228,9 +231,9 @@ describe('GallerySettingsPanel', () => {
 		const input = screen.getByLabelText('Included photos') as HTMLInputElement;
 
 		await invalid.user.clear(input);
-		await invalid.user.type(input, '0');
+		await invalid.user.type(input, '-1');
 		invalid.schedule.mock.calls.at(-1)![1]();
-		expect(input.value).toBe('0');
+		expect(input.value).toBe('-1');
 		expect(invalid.onsave).not.toHaveBeenCalled();
 
 		await invalid.user.tab();
@@ -238,6 +241,22 @@ describe('GallerySettingsPanel', () => {
 		expect(input.value).toBe('3');
 		expect(toasts.items).toHaveLength(1);
 	});
+
+	it.each(['0', ''])(
+		'treats "%s" as no included-photo limit and clears the field',
+		async (value) => {
+			const { user, onsave } = setup({ included_photos: 3 });
+			const input = screen.getByLabelText('Included photos');
+
+			await user.clear(input);
+			if (value) await user.type(input, value);
+			await user.tab();
+
+			expect(onsave).toHaveBeenLastCalledWith({ included_photos: null });
+			expect(input).toHaveProperty('value', '');
+			expect(toasts.items).toHaveLength(0);
+		}
+	);
 
 	it('archives and deletes through the page, and restores an archived gallery', async () => {
 		const first = setup();

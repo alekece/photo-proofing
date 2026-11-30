@@ -40,7 +40,11 @@
 			data-studio-palette={settings.studioPalette}
 			class="flex flex-1 flex-col bg-background text-foreground"
 		>
-			<WorkspaceLayout studioName={settings.studioName} counts={previewCounts}>
+			<WorkspaceLayout
+				studioName={settings.studioName}
+				studioLogo={settings.logo}
+				counts={previewCounts}
+			>
 				{@render children()}
 			</WorkspaceLayout>
 			<Toaster studio />

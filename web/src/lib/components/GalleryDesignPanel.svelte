@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
 	import { onDestroy, type Snippet } from 'svelte';
-	import { Check, Eye, ImagePlus, Maximize2, Trash2 } from '@lucide/svelte';
+	import { Eye, ImagePlus, Maximize2, Trash2 } from '@lucide/svelte';
 	import ClientGallery from '#lib/components/ClientGallery.svelte';
 	import ClientPreview from '#lib/components/ClientPreview.svelte';
 	import PreviewFrame from '#lib/components/PreviewFrame.svelte';
 	import LayoutRowsIcon from '#lib/components/icons/LayoutRowsIcon.svelte';
 	import LayoutStaggeredIcon from '#lib/components/icons/LayoutStaggeredIcon.svelte';
 	import Button from '#lib/components/ui/Button/Button.svelte';
+	import SelectionDisc from '#lib/components/SelectionDisc.svelte';
 	import Card from '#lib/components/ui/Card/Card.svelte';
 	import Dialog from '#lib/components/ui/Dialog/Dialog.svelte';
 	import IconButtonGroup from '#lib/components/ui/IconButtonGroup/IconButtonGroup.svelte';
@@ -233,9 +234,9 @@
 	const sectionHeading =
 		'font-sans! text-[0.6875rem] leading-none font-semibold! tracking-[0.08em] text-muted-foreground uppercase';
 	const pillGroup =
-		'inline-flex shrink-0 whitespace-nowrap rounded-full border border-border bg-background p-[3px]';
+		'inline-flex shrink-0 whitespace-nowrap rounded-full border border-border bg-panel p-[3px]';
 	const pillButton =
-		'cursor-pointer rounded-full px-3 py-1 text-xs font-medium text-muted-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-pressed:bg-foreground aria-pressed:text-panel';
+		'cursor-pointer rounded-full px-3 py-1 text-xs font-medium text-muted-foreground transition-colors [&:not([aria-pressed=true])]:hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-pressed:bg-foreground aria-pressed:text-panel';
 
 	// Load preview data when the Design tab is shown or when gallery media changes.
 	$effect(() => {
@@ -614,7 +615,7 @@
 							onclick={() => void setDesignField('cover_layout', item.id)}
 							class="flex cursor-pointer flex-col gap-1.5 rounded-[0.625rem] border p-2 text-left text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus {selected
 								? 'border-foreground bg-foreground text-panel'
-								: 'border-border bg-background text-foreground hover:border-border-strong'}"
+								: 'border-border bg-panel text-foreground hover:border-border-strong'}"
 						>
 							{@render templateDiagram(item.id, selected)}
 							<span class="truncate">{item.label}</span>
@@ -637,7 +638,7 @@
 							onclick={() => void setDesignField('heading_font', item.id)}
 							class="flex cursor-pointer flex-col gap-1.5 rounded-[0.625rem] border px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus {selected
 								? 'border-foreground bg-foreground text-panel'
-								: 'border-border bg-background text-foreground hover:border-border-strong'}"
+								: 'border-border bg-panel text-foreground hover:border-border-strong'}"
 						>
 							<span aria-hidden="true" style:font-family={fontFamily} class="text-2xl leading-none">
 								Aa
@@ -696,7 +697,7 @@
 
 		<section
 			aria-label={m.preview_label()}
-			class="flex w-full min-w-0 flex-col overflow-hidden rounded-[0.875rem] border border-border bg-[#1d1815] shadow-[0_18px_40px_-24px_rgb(43_36_32/0.45)]"
+			class="hidden w-full min-w-0 flex-col overflow-hidden rounded-[0.875rem] border border-border bg-[#1d1815] shadow-[0_18px_40px_-24px_rgb(43_36_32/0.45)] lg:flex"
 		>
 			<PreviewFrame stageClass="w-full" scrollable={false}>
 				{#snippet header()}
@@ -767,9 +768,7 @@
 						aria-label={m.design_cover_pick_photo({ name: photo.original_name })}
 						aria-pressed={selected}
 						onclick={() => void chooseCover(photo.id)}
-						class="group relative aspect-[3/2] cursor-pointer overflow-hidden rounded-[0.625rem] border-2 bg-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus {selected
-							? 'border-foreground ring-2 ring-foreground/25'
-							: 'border-transparent hover:border-border-strong'}"
+						class="group relative aspect-[3/2] cursor-pointer overflow-hidden bg-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
 					>
 						<img
 							src={thumbnailUrl(gallery.id, photo.id, 'photos', photo.revision)}
@@ -777,14 +776,7 @@
 							loading="lazy"
 							class="size-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
 						/>
-						{#if selected}
-							<span
-								aria-hidden="true"
-								class="absolute top-2 right-2 inline-flex size-6 items-center justify-center rounded-full bg-foreground text-panel shadow"
-							>
-								<Check size={14} />
-							</span>
-						{/if}
+						<SelectionDisc {selected} />
 					</button>
 				{/each}
 			</div>

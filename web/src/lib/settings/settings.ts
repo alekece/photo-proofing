@@ -182,8 +182,38 @@ function logoChange(next: string | null, saved: string | null) {
 export class SettingsApi {
 	constructor(private fetcher: typeof fetch = (...args) => fetch(...args)) {}
 
-	/** Saves every setting; `saved` is what the server holds now, so a removal can be told. */
-	async save(settings: WorkspaceSettings, saved: WorkspaceSettings): Promise<WorkspaceSettings> {
+	/**
+	 * Saves every setting; `saved` is what the server holds now, so a removal can be told. The
+	 * language is stored first and reported through `onlanguage`, even if the rest then fails.
+	 */
+	async save(
+		settings: WorkspaceSettings,
+		saved: WorkspaceSettings,
+		onlanguage?: (language: Locale) => void
+	): Promise<WorkspaceSettings> {
+		const languageOnly =
+			settings.language !== saved.language &&
+			!settingsChanged(settings, { ...saved, language: settings.language });
+
+		if (settings.language !== saved.language) {
+			const stored = await requestJson(
+				'/api/v1/settings/language',
+				{ method: 'PUT', body: JSON.stringify({ language: settings.language }) },
+				v.object({ language: v.picklist(locales) }),
+				this.fetcher
+			);
+
+			saved = { ...saved, language: stored.language };
+			onlanguage?.(stored.language);
+		}
+
+		if (languageOnly) return saved;
+
+		return { ...(await this.#saveStudio(settings, saved)), language: saved.language };
+	}
+
+	/** Saves everything but the language, which has its own route. */
+	async #saveStudio(settings: WorkspaceSettings, saved: WorkspaceSettings) {
 		const changedDisplay =
 			settings.studioMode !== saved.studioMode || settings.studioPalette !== saved.studioPalette;
 
@@ -213,7 +243,6 @@ export class SettingsApi {
 			{
 				method: 'PUT',
 				body: JSON.stringify({
-					...(settings.language !== saved.language ? { language: settings.language } : {}),
 					...(changedDisplay
 						? { studio_mode: settings.studioMode, studio_palette: settings.studioPalette }
 						: {}),

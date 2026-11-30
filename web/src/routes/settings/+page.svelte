@@ -16,7 +16,7 @@
 	import { toasts } from '#lib/components/ui/Toast/toasts.svelte.js';
 	import WorkspaceHeading from '#lib/components/ui/WorkspaceHeading/WorkspaceHeading.svelte';
 	import { ApiError } from '#lib/http.js';
-	import { setLocale } from '#lib/paraglide/runtime.js';
+	import { setLocale, type Locale } from '#lib/paraglide/runtime.js';
 	import {
 		LOGO_TYPES,
 		SettingsApi,
@@ -36,6 +36,8 @@
 	let signatureHexEdit = $state<string | null>(null);
 	let section = $state('general');
 	let savingLanguage = $state(false);
+	// A language the server stored but the page does not show yet, as a later part of its save failed.
+	let storedLanguage: Locale | null = null;
 	let headerHeight = $state(0);
 	const sections = [
 		{ id: 'general', label: m.settings_general(), icon: SlidersHorizontal },
@@ -73,14 +75,18 @@
 				saved.studioMode !== submitted.studioMode ||
 				saved.studioPalette !== submitted.studioPalette;
 
-			saved = await api.save(submitted, saved);
+			saved = await api.save(submitted, saved, (language) => {
+				saved = { ...saved, language };
+				storedLanguage = language;
+			});
 			for (const key of Object.keys(submitted) as (keyof WorkspaceSettings)[]) {
 				if (draft[key] === submitted[key]) draft = { ...draft, [key]: saved[key] };
 			}
 			if (hexEdit === submittedHex) hexEdit = null;
 			if (signatureHexEdit === submittedSignatureHex) signatureHexEdit = null;
-			if (savingLanguage) {
-				setLocale(saved.language);
+			if (storedLanguage) {
+				setLocale(storedLanguage);
+				storedLanguage = null;
 			} else if (workspaceChanged) {
 				await invalidateAll();
 			}
@@ -101,6 +107,10 @@
 		if (!hasEdits || status === 'saving') return;
 
 		draft = { ...saved };
+		if (storedLanguage) {
+			setLocale(storedLanguage);
+			storedLanguage = null;
+		}
 		hexEdit = null;
 		signatureHexEdit = null;
 		feedback = 'reverted';

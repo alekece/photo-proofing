@@ -507,7 +507,7 @@ describe('gallery page', () => {
 		expect(screen.getByLabelText('Open until').textContent).toContain('Jun 15, 2030');
 	});
 
-	it('sends null when included photos is cleared, rejects zero, and preserves debounced edits across tab switches', async () => {
+	it('normalizes empty or zero included photos and preserves valid debounced edits across tab switches', async () => {
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 		const patches = stubApi();
 		const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
@@ -519,6 +519,12 @@ describe('gallery page', () => {
 		await waitFor(() => expect(patches()).toHaveLength(1));
 		expect(JSON.parse(patches()[0][1]?.body as string)).toEqual({ included_photos: null });
 		await user.type(input, '0');
+		await user.tab();
+		expect(input.value).toBe('');
+		expect(toasts.items).toHaveLength(0);
+		expect(patches()).toHaveLength(1);
+
+		await user.type(input, '-1');
 		await user.tab();
 		expect(toasts.items).toHaveLength(1);
 		expect(patches()).toHaveLength(1);

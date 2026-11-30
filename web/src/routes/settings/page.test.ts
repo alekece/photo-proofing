@@ -67,11 +67,11 @@ describe('Settings page', () => {
 		const user = userEvent.setup();
 		const save = screen.getByRole('button', { name: 'Save' });
 		await user.click(screen.getByRole('radio', { name: 'Print' }));
-		await user.click(screen.getByRole('radio', { name: 'Neutral board' }));
+		await user.click(screen.getByRole('radio', { name: 'Neutral' }));
 		expect(save).toHaveProperty('disabled', false);
 		await user.click(screen.getByRole('button', { name: 'Cancel' }));
 		expect(screen.getByRole('radio', { name: 'Full image' })).toHaveProperty('checked', true);
-		expect(screen.getByRole('radio', { name: 'Warm board' })).toHaveProperty('checked', true);
+		expect(screen.getByRole('radio', { name: 'Warm' })).toHaveProperty('checked', true);
 		expect(save).toHaveProperty('disabled', true);
 	});
 
@@ -97,8 +97,10 @@ describe('Settings page', () => {
 	});
 
 	it('keeps the language and watermark local until the same save', async () => {
-		const fetcher = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () =>
-			Response.json({ ...saved, language: 'fr', watermark_opacity: 67 })
+		const fetcher = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async (url) =>
+			url.endsWith('/language')
+				? Response.json({ language: 'fr' })
+				: Response.json({ ...saved, watermark_opacity: 67 })
 		);
 		vi.stubGlobal('fetch', fetcher);
 		open();
@@ -113,12 +115,10 @@ describe('Settings page', () => {
 		expect(writes()).toHaveLength(0);
 		expect(setLocale).not.toHaveBeenCalled();
 		await user.click(screen.getByRole('button', { name: 'Save' }));
-		expect(writes()).toHaveLength(1);
-		expect(writes()[0][0]).toBe('/api/v1/settings');
-		expect(JSON.parse(writes()[0][1]?.body as string)).toMatchObject({
-			language: 'fr',
-			watermark_opacity: 67
-		});
+		expect(writes().map(([url]) => url)).toEqual(['/api/v1/settings/language', '/api/v1/settings']);
+		expect(JSON.parse(writes()[0][1]?.body as string)).toEqual({ language: 'fr' });
+		expect(JSON.parse(writes()[1][1]?.body as string)).toMatchObject({ watermark_opacity: 67 });
+		expect(JSON.parse(writes()[1][1]?.body as string)).not.toHaveProperty('language');
 		await vi.waitFor(() => expect(setLocale).toHaveBeenCalledExactlyOnceWith('fr'));
 	});
 
@@ -197,8 +197,47 @@ describe('Settings page', () => {
 		expect(setLocale).not.toHaveBeenCalled();
 		expect(screen.getByRole('radio', { name: 'Français', checked: true })).toBeTruthy();
 		expect(screen.getByLabelText('Studio name')).toHaveProperty('value', 'Studio X');
-		expect(screen.getByRole('button', { name: 'Save' })).toHaveProperty('disabled', false);
+		expect(await screen.findByRole('button', { name: 'Save' })).toHaveProperty('disabled', false);
 	});
+
+	it.each(['cancel', 'retry'])(
+		'keeps the confirmed language when studio settings fail, then %s',
+		async (next) => {
+			toasts.items = [];
+			let rejectStudio = true;
+			const fetcher = vi.fn(async (url: string) => {
+				if (url.endsWith('/language')) return Response.json({ language: 'fr' });
+				if (url === '/api/v1/settings') {
+					return rejectStudio ? new Response(null, { status: 500 }) : Response.json(saved);
+				}
+
+				return new Response(null, { status: 204 });
+			});
+			vi.stubGlobal('fetch', fetcher);
+			open();
+			const user = userEvent.setup();
+
+			await user.type(screen.getByLabelText('Studio name'), 'Studio X');
+			await user.click(screen.getByRole('radio', { name: 'Français' }));
+			await user.click(screen.getByRole('button', { name: 'Save' }));
+			await vi.waitFor(() => expect(toasts.items).toHaveLength(1));
+			expect(setLocale).not.toHaveBeenCalled();
+			expect(screen.getByLabelText('Studio name')).toHaveProperty('value', 'Studio X');
+
+			if (next === 'cancel') {
+				await user.click(screen.getByRole('button', { name: 'Cancel' }));
+				expect(screen.getByLabelText('Studio name')).toHaveProperty('value', '');
+			} else {
+				rejectStudio = false;
+				await user.click(await screen.findByRole('button', { name: 'Save' }));
+				await vi.waitFor(() => expect(setLocale).toHaveBeenCalledWith('fr'));
+				expect(fetcher.mock.calls.filter(([url]) => url.endsWith('/language'))).toHaveLength(1);
+			}
+
+			expect(screen.getByRole('radio', { name: 'Français', checked: true })).toBeTruthy();
+			expect(setLocale).toHaveBeenCalledWith('fr');
+		}
+	);
 
 	it('shows Saving and prevents another submission while saving', async () => {
 		let finish!: (response: Response) => void;
@@ -291,7 +330,7 @@ describe('Settings page', () => {
 			).toBe(true)
 		);
 		expect(screen.queryByRole('button', { name: 'Saved' })).toBeNull();
-		expect(screen.getByRole('button', { name: 'Save' })).toHaveProperty('disabled', true);
+		expect(await screen.findByRole('button', { name: 'Save' })).toHaveProperty('disabled', true);
 		expect(toasts.items.map((toast) => toast.message)).not.toContain('Saved');
 		expect(fetcher).toHaveBeenCalledWith(
 			'/api/v1/settings',
@@ -410,7 +449,7 @@ describe('Settings page', () => {
 			)
 		);
 		expect(screen.queryByTestId('click-ripple')).toBeNull();
-		expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
+		expect(await screen.findByRole('button', { name: 'Save' })).toBeTruthy();
 	});
 
 	it('refuses a logo that is not a PNG or JPEG before uploading it and leaves its size to the server', async () => {

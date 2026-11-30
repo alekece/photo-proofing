@@ -23,9 +23,9 @@
 	<span
 		aria-hidden="true"
 		class="grid size-6 shrink-0 place-items-center rounded-full border-[1.5px] text-[0.6875rem] font-bold {step.done
-			? 'border-ok bg-ok text-inverse'
+			? 'border-foreground bg-foreground text-inverse'
 			: index === current
-				? 'border-terracotta-border bg-terracotta-soft text-terracotta'
+				? 'border-terracotta bg-terracotta text-white'
 				: 'border-border-strong bg-background text-muted-foreground'}"
 	>
 		{index + 1}
@@ -58,11 +58,7 @@
 			{#if index > 0}
 				<li
 					aria-hidden="true"
-					class="shrink-0 {steps[index - 1].done
-						? index === current
-							? 'text-foreground'
-							: 'text-ok'
-						: 'text-border-strong'}"
+					class="shrink-0 {steps[index - 1].done ? 'text-foreground' : 'text-border-strong'}"
 				>
 					<ChevronRight size={16} strokeWidth={2.5} />
 				</li>
@@ -80,7 +76,9 @@
 						{@render marker(step, index)}
 					</button>
 				{:else}
-					<span class={stepStyle} title={step.label}>{@render marker(step, index)}</span>
+					<span class={stepStyle} title={step.label}>
+						{@render marker(step, index)}
+					</span>
 				{/if}
 			</li>
 		{/each}

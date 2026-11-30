@@ -76,9 +76,10 @@
 	const mobileNavigation = $derived(client && !wide.current && proofs.length > 1);
 	const showMobileArrows = $derived((client || mobileArrows) && proofs.length > 1);
 	let swipe: { id: number; x: number; y: number } | undefined;
-	// The photographer reads feedback while reviewing, so the thread starts open; the client's starts closed.
+	// The photographer reads feedback while reviewing, so a commented photo's thread starts open;
+	// an empty one, like the client's, starts closed.
 	// svelte-ignore state_referenced_locally
-	let threadOpen = $state(!client && !!thread);
+	let threadOpen = $state(!client && !!thread && (commentCount?.(proof.id) ?? 0) > 0);
 	// The name sits on the middle of the photo's column, which is narrower while the thread is open.
 	const titlePosition = $derived(
 		threadOpen

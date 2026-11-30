@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
+	import { getLocalTimeZone, today } from '@internationalized/date';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import Button from '#lib/components/ui/Button/Button.svelte';
@@ -23,7 +24,7 @@
 
 	let field = $state<HTMLInputElement | null>(null);
 	let title = $state('');
-	let shootDate = $state<string | null>(null);
+	let shootDate = $state<string | null>(today(getLocalTimeZone()).toString());
 	let error = $state('');
 	let creating = $state(false);
 

@@ -42,6 +42,63 @@
 	let available = $state<number>();
 
 	$effect(() => {
+		const content = panel;
+		const anchor = button;
+		const dialog = root?.closest('dialog');
+
+		if (!content || !anchor || !dialog) return;
+
+		// Fixed positioning escapes the dialog's scrolling body while keeping the tab order.
+		Object.assign(content.style, {
+			position: 'fixed',
+			inset: 'auto',
+			margin: '0',
+			maxWidth: 'calc(100vw - 2rem)',
+			maxHeight: 'calc(100dvh - 2rem)',
+			overflowY: 'auto'
+		});
+
+		function measure() {
+			if (!content || !anchor || !dialog) return;
+
+			const target = anchor.getBoundingClientRect();
+			const width = content.offsetWidth;
+			const height = content.offsetHeight;
+			const below = window.innerHeight - target.bottom;
+			const upwards = placement === 'above' || (below < height + 8 && target.top > below);
+			const left = Math.max(
+				16,
+				Math.min(
+					align === 'end' ? target.right - width : target.left,
+					window.innerWidth - width - 16
+				)
+			);
+			const top = Math.max(
+				16,
+				Math.min(
+					upwards ? target.top - height - 8 : target.bottom + 8,
+					window.innerHeight - height - 16
+				)
+			);
+			content.style.left = `${left}px`;
+			content.style.top = `${top}px`;
+		}
+
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(content);
+		observer.observe(anchor);
+		window.addEventListener('resize', measure);
+		window.addEventListener('scroll', measure, true);
+
+		return () => {
+			observer.disconnect();
+			window.removeEventListener('resize', measure);
+			window.removeEventListener('scroll', measure, true);
+		};
+	});
+
+	$effect(() => {
 		if (placement !== 'auto' || !panel?.offsetParent) return;
 		const anchor = panel.offsetParent;
 
@@ -69,17 +126,23 @@
 	}
 
 	function dismiss(event: Event) {
-		if (open && root && !root.contains(event.target as Node)) open = false;
+		const target = event.target as Node;
+
+		if (open && root && !root.contains(target) && !panel?.contains(target)) open = false;
 	}
 
 	function leave(event: FocusEvent) {
 		const next = event.relatedTarget as Node | null;
 
-		if (open && next && root && !root.contains(next)) open = false;
+		if (open && next && root && !root.contains(next) && !panel?.contains(next)) open = false;
 	}
 
 	function escape(event: KeyboardEvent) {
-		if (open && event.key === 'Escape') close();
+		if (open && event.key === 'Escape') {
+			event.preventDefault();
+			event.stopPropagation();
+			close();
+		}
 	}
 
 	const placementClass = $derived(
@@ -93,7 +156,7 @@
 	);
 </script>
 
-<svelte:window onpointerdown={dismiss} onkeydown={escape} />
+<svelte:window onpointerdown={dismiss} onkeydowncapture={escape} />
 
 <div
 	bind:this={root}

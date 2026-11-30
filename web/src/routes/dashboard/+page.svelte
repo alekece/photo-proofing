@@ -45,8 +45,9 @@
 	const gridReturn = getGalleryGridReturn();
 	let bulkBusy = $state(false);
 
+	// Columns follow the width left by the rails, so a card stays wide enough for its glass caption.
 	const gridClass =
-		'workspace-inset grid grid-cols-2 gap-2.5 sm:gap-5 @min-[46rem]:grid-cols-3 @min-[68rem]:grid-cols-4';
+		'workspace-inset grid grid-cols-2 gap-2.5 sm:gap-5 @min-[58rem]:grid-cols-3 @min-[78rem]:grid-cols-4';
 
 	let dialogOpen = $state(false);
 	let quickEditOpen = $state(false);

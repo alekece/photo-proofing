@@ -21,7 +21,10 @@ Settings, while keeping every expensive or global action explicit.
 - Use five Journey steps: **Upload**, **Share**, **Collect favorites**, **Import finished photos**,
   **Deliver photos**. The bar stays a progress/navigation surface; contextual actions live in
   the selected panel instead of on the right of the Journey.
-- Keep the current terracotta marker for the active Journey step. `Collect favorites` opens
+- Completed Journey markers and their connecting chevrons use warm black, not green.
+- A new gallery starts with today's local shoot date; the photographer may change or clear it.
+- Only the current step's numbered disc is solid terracotta with a white numeral; its label keeps
+  the usual warm-black text and no colored background. `Collect favorites` opens
   Favorites and stays active after sharing until an explicit, successful **Download all**.
   Downloading one or more selected favorites does not complete it.
 - After the full favorites download, keep the marker on **Import finished photos** until the
@@ -40,6 +43,10 @@ Settings, while keeping every expensive or global action explicit.
   of one full-width row and both have an icon. Keep density/spacing controls on one row on
   narrow screens. Every embedded or expanded owner preview is visual-only: no pointer action,
   keyboard stop, favorite write, slideshow, download or viewer can be triggered.
+- The cover picker shows borderless, square-cornered thumbnails with the shared selection disc
+  at top-left. Unselected layout, style and spacing controls blend into their panel background.
+- Below `lg`, hide the whole inline client preview; keep **Open full preview** available.
+  At larger widths the preview stays beside the controls.
 - Remove the redundant **Design**, **Contacts** and **Settings** page headings. Their real section
   headings become the first heading level inside each panel, while the existing tabs keep the
   page context visible.
@@ -67,6 +74,10 @@ Settings, while keeping every expensive or global action explicit.
   caption opens that gallery. Bulk selection remains a separate sibling control.
 - On the cover inside a gallery, status stays at bottom-left and the favorite star sits
   immediately beside it. Optional dates remain below the editable title, never on the cover.
+- A pinned star stays visible. An unpinned star appears on hover or keyboard focus and disappears
+  when the pointer leaves, even after a mouse click; touch screens always show the control.
+- Dashboard columns follow the width remaining beside the workspace rail: two columns below
+  58 rem, three from 58 rem, and four from 78 rem, keeping glass captions inside their cards.
 - The shared `Card` gains a `surface="glass"` mode. GalleryCard, Favorites, Final and other photo
   captions use that mode by default instead of rebuilding the visual treatment with ad-hoc
   classes. The shared surface is lighter and image-revealing, while an opaque warm fallback
@@ -76,12 +87,24 @@ Settings, while keeping every expensive or global action explicit.
   (below `xl` beside the gallery rail).
 - The workspace rail collapses to icons (default below 64rem, remembered per browser); secondary
   rails never collapse. Notifications keep a footer with "mark all read" and "delete all".
+- Restore the chosen rail width before first paint, including after a language reload. Version
+  and copyright stay on one clipped line while resizing, below a divider and without a dot.
 - Activity lines are links to the tab that holds what they describe (favorites, comments with the
   photo's thread opened, finals, contacts); a comment line shows the latest client comment as a
   quote beside one thumbnail. A failed invitation is not a link: it carries an icon-only retry
   button after its sentence. Notifications open the matching tab the same way.
 - The photo viewer and client preview open and close with a fade only. The viewer header shows
   "x of y" on the left and the name centred on the photo column.
+- The photographer viewer initially opens comments only for a photo with comments. Empty threads
+  stay closed until requested; subsequent navigation preserves the photographer's panel choice.
+- Settings saves show a centred spinner for at least 200 ms before returning to the normal label.
+  Language uses the existing dedicated API route and is restored when Settings loads.
+- Gallery access codes use the client-link copy field on the switch row, with space reserved for
+  it so enabling the code neither grows the row nor overflows on phones. Editing and regeneration
+  remain available before sharing; code and client-link text use the same grey. Empty included-photo
+  limits display a grey dash; entering zero clears the field and saves no limit.
+- Calendar popovers in modal forms appear above their scrolling content, including Quick edit.
+  Choosing a day or pressing Escape returns focus to the field without closing the parent dialog.
 - Verify desktop and 390 px phone layouts, English/French copy, keyboard use, preview
   inactivity, explicit ZIP behavior and real comment attribution.
 

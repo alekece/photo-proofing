@@ -287,6 +287,8 @@ createServer(async (req, res) => {
 		});
 	}
 	if (path === '/api/v1/settings') return json(settings);
+	// No saved language, so pages follow the browser language as the French scenarios expect.
+	if (path === '/api/v1/language') return json({ language: null });
 	if (path === '/api/v1/galleries') return json(galleries);
 	if (path === '/api/v1/galleries/shared/synthetic-link-fixture') {
 		return json({

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UploadQueue } from '#lib/gallery/uploads.svelte.js';
@@ -81,6 +81,7 @@ describe('gallery editing integration', () => {
 		await user.click(screen.getByRole('tab', { name: /^Photos/ }));
 		await user.click(await screen.findByRole('button', { name: 'Open portrait.jpg' }));
 		const viewer = screen.getByRole('dialog');
+		await user.click(within(viewer).getByRole('button', { name: /comments/i }));
 		await screen.findByRole('textbox');
 		const loaded = fetcher.mock.calls.length;
 		await view.rerender({

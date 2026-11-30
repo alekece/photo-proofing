@@ -32,13 +32,13 @@ toolbar over a live preview; General has no preview.
 
 ## Save and Cancel
 
-- **Save changes** shows a spinner and disabled **Saving…** while pending; Cancel is also
-  disabled until the request finishes. After success it shows "✓ Saved" for 1.6 s, not a toast.
+- **Save changes** replaces its label with a centred spinner while pending, for at least 200 ms.
+  Its width stays fixed and repeated clicks are ignored; Cancel is disabled until the request
+  finishes. The normal label then returns, without a separate success animation.
   A partial hex value keeps the last valid preview and disables Save until it is corrected or
   canceled. Failed saves show a reason or a Retry action.
 - Edits made during a save remain unsaved rather than being replaced by the earlier response.
-  Save becomes available again for those edits; the Saved animation only appears when no
-  newer edits remain.
+  Save becomes available again for those edits after the pending indicator finishes.
 - **Cancel** reverts every unsaved change; its undo icon spins back with "Reverted" for about
   1.4 s.
 

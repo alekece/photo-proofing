@@ -29,6 +29,7 @@
 		actions,
 		onsignout,
 		studioName,
+		studioLogo,
 		counts
 	}: {
 		/** Replaces the notification bell. */
@@ -36,6 +37,8 @@
 		onsignout?: () => void | Promise<void>;
 		/** Workspace studio name shown in the bottom account area. */
 		studioName?: string;
+		/** Studio logo shown in place of the generic avatar. */
+		studioLogo?: string | null;
 		counts?: Partial<Record<'galleries' | 'photos' | 'contacts', number>>;
 	} = $props();
 
@@ -67,7 +70,7 @@
 <header
 	class={cn(
 		'relative z-30 flex flex-wrap items-center gap-x-2.5 gap-y-2 border-b border-border px-3.5 py-2.5 text-foreground sm:gap-4 sm:px-8 sm:py-3.5',
-		'motion-reduce:transition-none sm:fixed sm:inset-y-0 sm:left-0 sm:w-(--workspace-rail-width) sm:flex-col sm:flex-nowrap sm:items-stretch sm:justify-start sm:gap-2 sm:border-r sm:border-b-0 sm:bg-(--studio-rail) sm:px-3 sm:py-5 sm:transition-[width] sm:duration-200 sm:ease-out'
+		'motion-reduce:transition-none sm:fixed sm:inset-y-0 sm:left-0 sm:w-(--workspace-rail-width) sm:flex-col sm:flex-nowrap sm:items-stretch sm:justify-start sm:gap-2 sm:border-r sm:border-b-0 sm:bg-(--studio-rail) sm:px-3 sm:pt-5 sm:pb-2 sm:transition-[width] sm:duration-200 sm:ease-out'
 	)}
 >
 	<div
@@ -193,7 +196,7 @@
 		{/if}
 	</div>
 	<div
-		class="flex items-center gap-1.5 sm:shrink-0 sm:flex-col sm:items-stretch sm:gap-1 sm:border-t sm:border-border/60 sm:pt-3 workspace-collapsed:items-center"
+		class="flex items-center gap-1.5 sm:shrink-0 sm:flex-col sm:items-stretch sm:gap-2 sm:border-t sm:border-border/60 sm:pt-2 workspace-collapsed:items-center"
 	>
 		<Popover
 			label={m.header_account_menu()}
@@ -214,16 +217,26 @@
 				{@render metadata()}
 			</div>
 		</Popover>
-		<div class="hidden sm:block workspace-collapsed:hidden">{@render metadata()}</div>
+		<div
+			class="hidden min-w-0 overflow-hidden border-t border-border/60 pt-2 sm:block workspace-collapsed:hidden"
+		>
+			{@render metadata()}
+		</div>
 	</div>
 </header>
 
 {#snippet identity()}
 	<span
 		aria-hidden="true"
-		class="grid size-[2.125rem] shrink-0 place-items-center rounded-full border-2 border-panel bg-border-strong text-foreground ring-1 ring-border"
+		class="grid size-[2.125rem] shrink-0 place-items-center overflow-hidden rounded-full border-2 border-panel text-foreground ring-1 ring-border {studioLogo
+			? 'bg-panel'
+			: 'bg-border-strong'}"
 	>
-		<User size={16} aria-hidden="true" />
+		{#if studioLogo}
+			<img src={studioLogo} alt="" class="max-h-5 max-w-5 object-contain" />
+		{:else}
+			<User size={16} aria-hidden="true" />
+		{/if}
 	</span>
 	<span class="min-w-0 truncate text-sm font-medium workspace-collapsed:sr-only">
 		{identityName}
@@ -239,8 +252,11 @@
 {/snippet}
 
 {#snippet metadata()}
-	<small class="block px-2 py-1 text-xs text-muted-foreground" title={buildVersion || undefined}>
-		{displayVersion(buildVersion || 'dev')} · © {new Date().getFullYear()} PhotoProofing
+	<small
+		class="block overflow-hidden px-2 py-1 text-xs whitespace-nowrap text-muted-foreground"
+		title={buildVersion || undefined}
+	>
+		{displayVersion(buildVersion || 'dev')} © {new Date().getFullYear()} PhotoProofing
 	</small>
 	{#if legalNotices.length}
 		<nav aria-label={m.footer_legal()} class="flex flex-wrap gap-2 px-2 text-xs">

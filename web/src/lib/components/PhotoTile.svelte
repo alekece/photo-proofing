@@ -98,7 +98,7 @@
 		status === 'upload-failed' || status === 'rejected' || status === 'process-failed'
 	);
 	const reveal =
-		'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
+		'opacity-0 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
 	const busy = $derived(!failed && status !== 'ready');
 	const selectingCollection = $derived(collectionSelect === 'active' && !!onselect);
 	const showPhoto = $derived(status === 'ready' || (cleanReady && thumbnailUrl));

@@ -73,7 +73,7 @@ describe('GalleryActionBar', () => {
 			screen
 				.getByRole('button', { name: 'Go to Share the gallery' })
 				.querySelector('[aria-hidden="true"]')?.className
-		).toContain('bg-terracotta-soft');
+		).toContain('bg-terracotta');
 
 		expect(screen.queryByRole('button', { name: 'Preview' })).toBeNull();
 		expect(screen.queryByRole('button', { name: 'Go to Download favorites' })).toBeNull();

@@ -15,6 +15,37 @@ async function expectRoundHover(button: Locator, size: number, color: string) {
 		.toEqual([`${size}px`, `${size}px`, '50%', color]);
 }
 
+for (const choice of ['expanded', 'collapsed']) {
+	test(`restores the ${choice} workspace rail before hydration on a reload`, async ({ page }) => {
+		test.skip(
+			!process.env.PP_E2E_WORKSPACE_FIXTURE,
+			'Run against the synthetic workspace fixture.'
+		);
+		await page.setViewportSize({ width: choice === 'expanded' ? 820 : 1280, height: 800 });
+		await page.addInitScript((choice) => localStorage.setItem('pp-rail-workspace', choice), choice);
+		let release!: () => void;
+		const scripts = new Promise<void>((resolve) => (release = resolve));
+		await page.route('**/*', async (route) => {
+			if (route.request().resourceType() === 'script') await scripts;
+			await route.continue();
+		});
+
+		try {
+			await page.goto('/settings', { waitUntil: 'commit' });
+			await expect(page.locator('header')).toBeAttached();
+			await expect(page.locator('html')).toHaveAttribute('data-workspace-rail', choice);
+		} finally {
+			release();
+		}
+
+		await expect(
+			page.getByRole('button', { name: /^(Expand the menu|Collapse the menu)$/ })
+		).toHaveAttribute('aria-expanded', String(choice === 'expanded'));
+		await page.reload();
+		await expect(page.locator('html')).toHaveAttribute('data-workspace-rail', choice);
+	});
+}
+
 test('gallery return restores the grid, but browser Back still honors Activity', async ({
 	page
 }) => {
@@ -131,12 +162,20 @@ test('notification history stays reachable on short viewports after marking all 
 		})
 	);
 
-	for (const width of [900, 390]) {
+	for (const width of [1300, 900, 390]) {
 		readAt = null;
 		await page.setViewportSize({ width, height: 390 });
 		await page.goto('/dashboard');
 		const bell = page.getByRole('button', { name: /Notifications, 12 (unread|non lues)/ });
-		if (width === 900) {
+		if (width === 1300) {
+			const settings = page.getByRole('link', { name: /^(Settings|Réglages|Paramètres)$/ });
+			const footer = page.locator('header small');
+			const settingsBox = (await settings.boundingBox())!;
+			const bellBox = (await bell.boundingBox())!;
+			const footerBox = (await footer.boundingBox())!;
+			expect(bellBox.y).toBeGreaterThan(settingsBox.y + settingsBox.height);
+			expect(footerBox.y).toBeGreaterThan(bellBox.y + bellBox.height);
+		} else if (width === 900) {
 			// The rail is collapsed at this width: the bell is an icon row with an unread dot.
 			const settings = page.getByRole('link', { name: /^(Settings|Réglages|Paramètres)$/ });
 			const bellBox = (await bell.boundingBox())!;
@@ -191,7 +230,11 @@ test('activity and contacts share the compact desktop overflow trigger', async (
 		['/activity', /\d+ (more|autres?) photos?/],
 		['/contacts', /\d+ (more galler|autres? galer)/]
 	] as const) {
+		const mounted = page.waitForRequest(
+			(request) => new URL(request.url()).pathname === '/api/v1/events'
+		);
 		await page.goto(path);
+		await mounted;
 		const trigger = page.getByRole('button', { name }).first();
 		await expect(trigger).toBeVisible();
 		await page.locator('[data-studio-palette]').evaluate((workspace) => {
@@ -498,7 +541,9 @@ test('gallery selection scales the whole card and its control together', async (
 	);
 	await page.goto('/dashboard');
 	await hydrated;
-	const item = page.locator('main ul li').first();
+	const item = page.locator('main ul li').filter({
+		has: page.getByRole('button', { name: 'Select Coast 02', exact: true })
+	});
 	const link = item.locator('[data-slot="gallery-card-surface"]');
 	const select = item.getByRole('button', { name: /Select|Sélectionner/ });
 	const selectBox = (await select.boundingBox())!;
@@ -818,8 +863,8 @@ test('the sticky Settings header does not cover focused controls on a short phon
 test('a keyboard language choice stays in the draft after a failed save', async ({ page }) => {
 	test.skip(!process.env.PP_E2E_WORKSPACE_FIXTURE, 'Run against the synthetic workspace fixture.');
 	let requests = 0;
-	await page.route('**/api/v1/settings', (route) => {
-		if (route.request().method() !== 'PUT') return route.continue();
+	// The language has its own route, separate from the rest of the settings.
+	await page.route('**/api/v1/settings/language', (route) => {
 		requests++;
 		return route.fulfill({ status: 500 });
 	});
@@ -880,6 +925,58 @@ test('the locked access-code helper sits below its label and Copy keeps its widt
 	expect(Math.abs(check.x + check.width / 2 - (face.x + face.width / 2))).toBeLessThan(1);
 	expect(Math.abs(check.y + check.height / 2 - (face.y + face.height / 2))).toBeLessThan(1);
 	await expect(page.getByRole('status').filter({ hasText: /Copied|Copié/ })).toHaveCount(1);
+});
+
+test.describe('French access-code layout', () => {
+	test.use({ locale: 'fr' });
+
+	test('enabling a code keeps the same row height and fits beside its switch', async ({ page }) => {
+		test.skip(
+			!process.env.PP_E2E_WORKSPACE_FIXTURE,
+			'Run against the synthetic workspace fixture.'
+		);
+		const galleryPath = '/api/v1/galleries/gallery-1';
+		const gallery = await (await page.request.get(galleryPath)).json();
+
+		await page.route(`**${galleryPath}`, async (route) => {
+			if (route.request().method() !== 'PATCH') return route.continue();
+
+			await route.fulfill({ json: { ...gallery, ...route.request().postDataJSON() } });
+		});
+
+		for (const width of [390, 768, 1300]) {
+			await page.setViewportSize({ width, height: 900 });
+			const mounted = page.waitForRequest(
+				(request) => new URL(request.url()).pathname === '/api/v1/events'
+			);
+			await page.goto('/dashboard/gallery-1?section=settings');
+			await mounted;
+			const toggle = page.getByRole('switch', { name: 'Exiger un code d’accès' });
+			const row = toggle.locator('xpath=../..');
+			const before = (await row.boundingBox())!;
+			await toggle.click();
+			const code = page.getByRole('textbox', { name: 'Code d’accès à 6 chiffres' });
+			await expect(code).toBeVisible();
+			await expect(code).toHaveValue(/^\d{6}$/);
+			await expect(toggle).toHaveAttribute('aria-checked', 'true');
+
+			const after = (await row.boundingBox())!;
+			expect(after.height).toBe(before.height);
+			expect(after.width).toBe(before.width);
+			const field = (await code.boundingBox())!;
+			const control = (await toggle.boundingBox())!;
+			expect(field.x + field.width).toBeLessThanOrEqual(control.x);
+			expect(Math.abs(field.y + field.height / 2 - (control.y + control.height / 2))).toBeLessThan(
+				1
+			);
+			expect(await row.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+				true
+			);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+				true
+			);
+		}
+	});
 });
 
 test('photo filters are directly reachable and fit the phone toolbar', async ({ page }) => {
@@ -1070,6 +1167,133 @@ test('Studio groups the gold favorite at bottom-left and balances cover actions'
 	expect(change.x + change.width).toBeLessThan(remove.x);
 	expect(Math.abs(change.width - remove.width)).toBeLessThan(1);
 });
+
+test('unpinning the cover hides its star on pointer leave without losing keyboard access', async ({
+	page
+}) => {
+	test.skip(!process.env.PP_E2E_WORKSPACE_FIXTURE, 'Run against the synthetic workspace fixture.');
+	await page.setViewportSize({ width: 1280, height: 800 });
+	const galleryPath = '/api/v1/galleries/gallery-2';
+	const gallery = await (await page.request.get(galleryPath)).json();
+
+	await page.route(`**${galleryPath}`, async (route) => {
+		if (route.request().method() !== 'PATCH') return route.continue();
+
+		await route.fulfill({ json: { ...gallery, ...route.request().postDataJSON() } });
+	});
+
+	const mounted = page.waitForRequest(
+		(request) => new URL(request.url()).pathname === '/api/v1/events'
+	);
+	await page.goto('/dashboard/gallery-2');
+	await mounted;
+	const favorite = page.locator('button[data-slot="gallery-favorite"]');
+	const cover = page.getByRole('button', {
+		name: /^(Edit cover and design|Modifier la couverture et le design)$/
+	});
+	await page.mouse.move(1200, 780);
+	await expect(favorite).toHaveAttribute('aria-pressed', 'true');
+	await expect(favorite).toHaveCSS('opacity', '1');
+
+	const saved = page.waitForResponse(
+		(response) => response.url().endsWith(galleryPath) && response.request().method() === 'PATCH'
+	);
+	await favorite.click();
+	expect((await saved).ok()).toBe(true);
+	await expect(favorite).toHaveAttribute('aria-pressed', 'false');
+	await expect(favorite).toHaveCSS('opacity', '1');
+
+	await page.mouse.move(1200, 780);
+	await expect(favorite).toBeFocused();
+	await expect(favorite).toHaveCSS('opacity', '0');
+
+	await page.keyboard.press('Shift+Tab');
+	await expect(cover).toBeFocused();
+	await expect(favorite).toHaveCSS('opacity', '1');
+	await page.keyboard.press('Tab');
+	await expect(favorite).toBeFocused();
+	await favorite.press('Enter');
+	await expect(favorite).toHaveAttribute('aria-pressed', 'true');
+	await page.keyboard.press('Tab');
+	await expect(favorite).not.toBeFocused();
+	await expect(favorite).toHaveCSS('opacity', '1');
+});
+
+test('the unpinned cover star stays reachable on touch screens', async ({ browser }) => {
+	test.skip(!process.env.PP_E2E_WORKSPACE_FIXTURE, 'Run against the synthetic workspace fixture.');
+	const context = await browser.newContext({
+		viewport: { width: 390, height: 844 },
+		isMobile: true,
+		hasTouch: true
+	});
+
+	try {
+		const page = await context.newPage();
+		await page.goto('/dashboard/gallery-1');
+		const favorite = page.locator('button[data-slot="gallery-favorite"]');
+		await expect(favorite).toHaveAttribute('aria-pressed', 'false');
+		await expect(favorite).toBeInViewport();
+		await expect(favorite).toHaveCSS('opacity', '1');
+	} finally {
+		await context.close();
+	}
+});
+
+for (const { width, height } of [
+	{ width: 900, height: 650 },
+	{ width: 390, height: 844 }
+]) {
+	test(`quick-edit calendars escape scrolling rows at ${width}px`, async ({ page }) => {
+		test.skip(
+			!process.env.PP_E2E_WORKSPACE_FIXTURE,
+			'Run against the synthetic workspace fixture.'
+		);
+		await page.setViewportSize({ width, height });
+		const mounted = page.waitForRequest(
+			(request) => new URL(request.url()).pathname === '/api/v1/events'
+		);
+		await page.goto('/dashboard');
+		await mounted;
+		await page.getByRole('button', { name: 'Select Coast 02', exact: true }).press('Space');
+		await page.getByRole('button', { name: 'Select all', exact: true }).click();
+		await page.getByRole('button', { name: 'Quick edit', exact: true }).click();
+		const dialog = page.getByRole('dialog');
+		const dates = dialog.locator('button[id*="-date-"]');
+		const trigger = dates.last();
+		await trigger.scrollIntoViewIfNeeded();
+		const rows = dialog.locator('[data-slot="quick-edit-rows"]');
+		const initialHeight = await rows.evaluate((element) => element.scrollHeight);
+		await trigger.click();
+		const calendar = dialog.getByRole('grid');
+		await page.keyboard.press('Tab');
+		await expect(dialog.locator('[data-slot="popover-panel"] :focus')).toHaveCount(1);
+		const day = calendar
+			.locator('[data-bits-day]:not([data-outside-month])')
+			.filter({ hasText: /^20$/ });
+		await expect(day).toBeVisible();
+		await expect
+			.poll(() =>
+				day.evaluate((element) => {
+					const box = element.getBoundingClientRect();
+					const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+
+					return hit !== null && element.contains(hit);
+				})
+			)
+			.toBe(true);
+		expect(await rows.evaluate((element) => element.scrollHeight)).toBe(initialHeight);
+		await day.click();
+		await expect(calendar).toBeHidden();
+		await expect(trigger).toContainText('Nov 20, 2026');
+		await expect(trigger).toBeFocused();
+		await trigger.click();
+		await calendar.locator('[data-bits-day][tabindex="0"]').focus();
+		await page.keyboard.press('Escape');
+		await expect(calendar).toBeHidden();
+		await expect(dialog).toBeVisible();
+		await expect(trigger).toBeFocused();
+	});
+}
 
 test('the gallery form closes back to its trigger, including with reduced motion', async ({
 	page

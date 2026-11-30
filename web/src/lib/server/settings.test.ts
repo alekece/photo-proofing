@@ -30,6 +30,26 @@ describe('getSettings', () => {
 		);
 	});
 
+	it('reads the workspace language from its own route', async () => {
+		const fetcher = vi.fn(async (url: string) =>
+			url.endsWith('/api/v1/language')
+				? Response.json({ language: 'fr' })
+				: new Response(JSON.stringify(body))
+		);
+
+		expect((await getSettings(fetcher as typeof fetch, 'pp_session=x')).language).toBe('fr');
+	});
+
+	it('keeps the default language when the language route cannot answer', async () => {
+		const fetcher = vi.fn(async (url: string) =>
+			url.endsWith('/api/v1/language')
+				? new Response(null, { status: 404 })
+				: new Response(JSON.stringify(body))
+		);
+
+		expect((await getSettings(fetcher as typeof fetch, null)).language).toBe('en');
+	});
+
 	it('redirects to sign-in on 401 and fails with 503 otherwise', async () => {
 		await expect(
 			getSettings(vi.fn().mockResolvedValue(new Response('{}', { status: 401 })), null)

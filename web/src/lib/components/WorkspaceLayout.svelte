@@ -13,10 +13,12 @@
 	let {
 		children,
 		studioName,
+		studioLogo,
 		counts
 	}: {
 		children: Snippet;
 		studioName?: string;
+		studioLogo?: string | null;
 		counts?: ComponentProps<typeof AppHeader>['counts'];
 	} = $props();
 	let signingOut = $state(false);
@@ -78,7 +80,7 @@
 	}
 </script>
 
-<AppHeader onsignout={logout} {studioName} {counts} />
+<AppHeader onsignout={logout} {studioName} {studioLogo} {counts} />
 <div
 	class="flex min-w-0 flex-1 flex-col motion-reduce:transition-none sm:ml-(--workspace-rail-width) sm:transition-[margin-left] sm:duration-200 sm:ease-out"
 >

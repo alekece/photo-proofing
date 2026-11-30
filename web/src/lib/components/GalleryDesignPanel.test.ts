@@ -210,7 +210,7 @@ describe('GalleryDesignPanel', () => {
 		).toBeTruthy();
 	});
 
-	it('splits at lg and stacks the inline preview below controls on compact screens', async () => {
+	it('splits at lg and leaves only the full preview action on compact screens', async () => {
 		const { container } = setup();
 
 		await waitFor(() => expect(screen.getAllByText('Studio Lune').length).toBeGreaterThan(0));
@@ -219,10 +219,10 @@ describe('GalleryDesignPanel', () => {
 		expect(splitRoot).toBeTruthy();
 		expect(splitRoot!.className).toMatch(/lg:grid-cols-\[minmax\([^)]+\)_minmax\([^)]+\)\]/);
 
-		const previewStage = screen.getByRole('region', { name: 'Client preview' });
-		expect(previewStage.className).toContain('flex');
-		expect(previewStage.classList.contains('hidden')).toBe(false);
-		expect(previewStage.classList.contains('flex')).toBe(true);
+		const previewStage = screen.getByRole('region', { name: 'Client preview', hidden: true });
+		expect(previewStage.classList.contains('hidden')).toBe(true);
+		expect(previewStage.classList.contains('lg:flex')).toBe(true);
+		expect(screen.getByRole('button', { name: 'Open full preview' })).toBeTruthy();
 	});
 
 	it('opens a full-screen preview from "Open full preview" reflecting unsaved design edits', async () => {

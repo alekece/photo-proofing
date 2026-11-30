@@ -148,6 +148,17 @@ describe('AppHeader', () => {
 		expect(panel?.className).toContain('sm:left-full');
 	});
 
+	it('shows the studio logo in the account row, or the generic avatar without one', () => {
+		const { unmount } = render(AppHeader, { studioLogo: '/api/v1/settings/logo' });
+		const account = screen.getByRole('button', { name: 'Account menu' });
+
+		expect(account.querySelector('img')?.getAttribute('src')).toBe('/api/v1/settings/logo');
+		unmount();
+
+		render(AppHeader);
+		expect(screen.getByRole('button', { name: 'Account menu' }).querySelector('img')).toBeNull();
+	});
+
 	it('calls onsignout when Sign out is pressed from the account menu', async () => {
 		const onsignout = vi.fn();
 		render(AppHeader, { onsignout });
@@ -161,17 +172,17 @@ describe('AppHeader', () => {
 		expect(onsignout).toHaveBeenCalledOnce();
 	});
 
-	it('keeps the bell with the brand, above the workspace navigation', () => {
+	it('keeps the compact notification bell beside the brand', () => {
 		render(AppHeader, { actions: bell });
 
-		const brand = screen.getByRole('link', { name: 'PhotoProofing' });
-		const notifications = screen.getByRole('button', { name: 'Notifications' });
+		const mobileBell = screen.getByRole('button', { name: 'Notifications' });
 
-		expect(brand.parentElement?.contains(notifications)).toBe(true);
-		expect(brand.parentElement?.contains(screen.getByRole('navigation'))).toBe(false);
 		expect(
-			brand.parentElement?.contains(screen.getByRole('button', { name: 'Account menu' }))
-		).toBe(false);
+			screen.getByRole('link', { name: 'PhotoProofing' }).parentElement?.contains(mobileBell)
+		).toBe(true);
+		expect(screen.getByRole('navigation', { name: 'Main sections' }).contains(mobileBell)).toBe(
+			false
+		);
 	});
 
 	it('collapses into a compact row on small screens and a column rail on larger ones', () => {
