@@ -7,7 +7,7 @@
 	import { goto } from '$app/navigation';
 	import { onDestroy, tick, untrack, type Snippet } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { scale } from 'svelte/transition';
+	import { scale } from '#lib/motion.js';
 	import PhotoTile, {
 		COLLECTION_GRID_CLASSES,
 		type TileState
@@ -543,19 +543,7 @@
 		>
 			{#each photos as photo (photo.id)}
 				{@const state = tileState(photo.status)}
-				<li
-					class="min-w-0"
-					out:scale={{
-						start: 0.94,
-						duration:
-							typeof HTMLElement === 'undefined' ||
-							typeof HTMLElement.prototype.animate !== 'function' ||
-							(typeof matchMedia === 'function' &&
-								matchMedia('(prefers-reduced-motion: reduce)').matches)
-								? 0
-								: 160
-					}}
-				>
+				<li class="min-w-0" out:scale={{ start: 0.94, duration: 160 }}>
 					<PhotoTile
 						name={photo.original_name}
 						caption={finals && photo.downloaded_at

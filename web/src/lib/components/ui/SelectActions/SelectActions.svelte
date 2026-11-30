@@ -3,7 +3,7 @@
 	import type { Snippet } from 'svelte';
 	import { CheckCheck, ListX, X } from '@lucide/svelte';
 	import Button from '#lib/components/ui/Button/Button.svelte';
-	import { fly } from 'svelte/transition';
+	import { fly } from '#lib/motion.js';
 
 	/**
 	 * The contextual bar of select mode: exit and the count on the left; a select-all toggle button
@@ -49,16 +49,6 @@
 			'sm:left-[calc(50%+var(--workspace-rail-width)/2)] sm:max-w-[calc(100vw-var(--workspace-rail-width)-1.25rem)] md:left-[calc(50%+(var(--workspace-rail-width)+var(--rail-expanded-width))/2)] md:max-w-[calc(100vw-var(--workspace-rail-width)-var(--rail-expanded-width)-1.5rem)]'
 	} as const;
 
-	function motionDuration() {
-		return typeof HTMLElement === 'undefined' ||
-			typeof HTMLElement.prototype.animate !== 'function' ||
-			(typeof window !== 'undefined' &&
-				typeof window.matchMedia === 'function' &&
-				window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-			? 0
-			: 240;
-	}
-
 	function toggle() {
 		if (all) onunselectall();
 		else onselectall();
@@ -77,7 +67,7 @@
 <div
 	data-slot="select-actions"
 	data-rail={rail}
-	transition:fly={{ y: '175%', duration: motionDuration() }}
+	transition:fly={{ y: '175%', duration: 240 }}
 	class={[
 		'group/select-actions fixed bottom-4 left-1/2 z-20 flex w-max max-w-[calc(100vw-1.25rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-3xl border border-border bg-panel px-2 py-1.5 shadow-[0_20px_50px_-12px_rgb(0_0_0/0.35)] max-sm:gap-1 max-sm:p-1 sm:bottom-6',
 		RAIL_CLEARANCE_CLASS[rail],
