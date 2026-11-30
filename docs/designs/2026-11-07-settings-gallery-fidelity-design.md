@@ -5,10 +5,9 @@ Issue: [#206](https://github.com/alekece/photo-proofing/issues/206). Follows #20
 ## Context
 
 #207 already rebuilt Settings and the gallery page toward the interactive UI prototype, which has
-since been removed. This design records an audit of what still differs, rendered at 1280, 768 and
-390 px against the
-screenshots in `docs/designs/ui/screens/` (the app run against a mock API with an eight-photo
-draft gallery: ready, processing, waiting and failed photos).
+since been removed. This design records an audit of what still differed from screenshots at 1280,
+768 and 390 px. They show the app run against a mock API with an eight-photo draft gallery: ready,
+processing, waiting and failed photos.
 
 ## Gap inventory
 
