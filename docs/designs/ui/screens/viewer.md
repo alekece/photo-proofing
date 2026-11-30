@@ -25,8 +25,9 @@ Full-screen dark viewer for one photo, opened by clicking a tile. The client's v
 The photographer deletes or downloads checked photos from the grid's selection bar, never from a viewer. Public client downloads are unchanged.
 
 **Comments** shows the nondeleted count and opens a thread beside the photo on desktop or below
-it on phones, without covering the image. It starts closed; toggling the button, pressing Escape
-or changing photos closes it. Escape closes the thread before the viewer. The photographer can
+it on phones, without covering the image. It initially opens for a photographer viewing a photo
+with comments and stays closed for an empty thread. Navigation preserves the chosen open/closed
+state. Escape closes the thread before the viewer. The photographer can
 reply and edit/delete her own replies; deleted messages retain their text, struck through.
 New client comments refresh an open thread without clearing a draft. Finals have no comments.
 Short landscape phones use the side panel too; while it is open, the bottom favorite action is

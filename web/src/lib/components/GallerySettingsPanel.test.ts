@@ -67,20 +67,27 @@ afterEach(() => {
 });
 
 describe('GallerySettingsPanel', () => {
-	it('shows an empty numeric allowance and does not request preview media', () => {
+	it('marks an empty allowance as unlimited and does not request preview media', () => {
 		setup({ hero_id: 'p1' });
-		const allowance = screen.getByRole('spinbutton', { name: 'Included photos' });
+		const allowance = screen.getByRole('spinbutton', {
+			name: 'Included photos',
+			description: 'Leave empty or enter 0 for no limit.'
+		});
 
 		expect(allowance).toHaveProperty('value', '');
-		expect(allowance.hasAttribute('placeholder')).toBe(false);
+		expect(allowance.getAttribute('placeholder')).toBe('–');
 		expect(screen.queryByRole('region', { name: 'Client preview' })).toBeNull();
 		expect(fetch).not.toHaveBeenCalled();
 	});
 
 	it('splits settings into General, Privacy & Protection, and Actions cards', async () => {
 		const { container } = setup();
+		const root = screen
+			.getByRole('heading', { name: 'General' })
+			.closest('[data-slot="gallery-settings"]')!;
 
-		expect(screen.getByRole('heading', { name: 'Settings' })).toBeTruthy();
+		expect(screen.queryByRole('heading', { name: 'Settings' })).toBeNull();
+		expect(root.className).not.toContain('max-w-3xl');
 		expect(screen.getByRole('heading', { name: 'General' })).toBeTruthy();
 		expect(screen.getByRole('heading', { name: 'Privacy & Protection' })).toBeTruthy();
 		expect(screen.getByRole('heading', { name: 'Actions' })).toBeTruthy();
@@ -113,7 +120,7 @@ describe('GallerySettingsPanel', () => {
 	it('says a draft is not shared, offers Share link, and reveals Copy once shared', async () => {
 		const first = setup();
 
-		expect(screen.getByText('Not shared yet')).toBeTruthy();
+		expect(screen.queryByText('Not shared yet')).toBeNull();
 		await first.user.click(screen.getByRole('button', { name: 'Share link' }));
 		expect(first.onsharelink).toHaveBeenCalledOnce();
 		first.unmount();
@@ -224,9 +231,9 @@ describe('GallerySettingsPanel', () => {
 		const input = screen.getByLabelText('Included photos') as HTMLInputElement;
 
 		await invalid.user.clear(input);
-		await invalid.user.type(input, '0');
+		await invalid.user.type(input, '-1');
 		invalid.schedule.mock.calls.at(-1)![1]();
-		expect(input.value).toBe('0');
+		expect(input.value).toBe('-1');
 		expect(invalid.onsave).not.toHaveBeenCalled();
 
 		await invalid.user.tab();
@@ -234,6 +241,22 @@ describe('GallerySettingsPanel', () => {
 		expect(input.value).toBe('3');
 		expect(toasts.items).toHaveLength(1);
 	});
+
+	it.each(['0', ''])(
+		'treats "%s" as no included-photo limit and clears the field',
+		async (value) => {
+			const { user, onsave } = setup({ included_photos: 3 });
+			const input = screen.getByLabelText('Included photos');
+
+			await user.clear(input);
+			if (value) await user.type(input, value);
+			await user.tab();
+
+			expect(onsave).toHaveBeenLastCalledWith({ included_photos: null });
+			expect(input).toHaveProperty('value', '');
+			expect(toasts.items).toHaveLength(0);
+		}
+	);
 
 	it('archives and deletes through the page, and restores an archived gallery', async () => {
 		const first = setup();
@@ -326,6 +349,9 @@ describe('GallerySettingsPanel', () => {
 		const disabledSwitch = screen.getByRole('switch', { name: 'Require access code' });
 		expect((disabledSwitch as HTMLButtonElement).disabled).toBe(true);
 		const reason = screen.getByText('Cannot add a code after sharing.');
+		const label = screen.getByText('Require access code', { exact: true });
+		expect(reason.parentElement).toBe(label.parentElement);
+		expect(reason.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
 		expect(disabledSwitch.getAttribute('aria-describedby')).toBe(reason.id);
 		expect((await axe(sharedWithoutCode.container)).violations).toEqual([]);
 	});

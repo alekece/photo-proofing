@@ -4,6 +4,14 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
+		<script nonce="%sveltekit.nonce%">
+			try {
+				const rail = localStorage.getItem('pp-rail-workspace');
+				if (rail === 'collapsed' || rail === 'expanded') {
+					document.documentElement.dataset.workspaceRail = rail;
+				}
+			} catch {}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
