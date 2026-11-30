@@ -19,6 +19,7 @@ eyre = "0.6"
 color-eyre = "0.6"
 serde = { version = "1", features = ["derive"] }
 serde_with = { version = "3", default-features = false, features = ["std"] }
+actix-sse = "0.3"
 actix-web = "4"
 actix-web-lab = { version = "0.30", default-features = false }
 askama = { version = "0.16", default-features = false, features = ["derive", "std"] }
