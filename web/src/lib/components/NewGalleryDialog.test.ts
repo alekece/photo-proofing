@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
+import { getLocalTimeZone, today } from '@internationalized/date';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
@@ -28,7 +29,7 @@ const submit = (user: ReturnType<typeof userEvent.setup>) =>
 beforeEach(() => vi.mocked(goto).mockClear());
 
 describe('NewGalleryDialog', () => {
-	it('creates the gallery, saves the title and opens it', async () => {
+	it('creates the gallery, saves the title with today as shoot date and opens it', async () => {
 		const { create, update, user } = setup();
 
 		await user.type(titleField(), '  Martin wedding ');
@@ -36,7 +37,10 @@ describe('NewGalleryDialog', () => {
 
 		await waitFor(() => expect(goto).toHaveBeenCalledWith('/dashboard/new-id'));
 		expect(create).toHaveBeenCalledOnce();
-		expect(update).toHaveBeenCalledWith('new-id', { title: 'Martin wedding' });
+		expect(update).toHaveBeenCalledWith('new-id', {
+			title: 'Martin wedding',
+			shoot_date: today(getLocalTimeZone()).toString()
+		});
 	});
 
 	it('saves the picked shoot date with the title in one update', async () => {

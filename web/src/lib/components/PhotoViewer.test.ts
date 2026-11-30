@@ -55,7 +55,7 @@ describe('PhotoViewer', () => {
 		}
 	);
 
-	it('opens the photographer thread by default, keeps it across navigation, and closes it on Escape first', async () => {
+	it('opens a commented photographer thread by default, keeps it across navigation, and closes it on Escape first', async () => {
 		const user = userEvent.setup();
 		const onclose = vi.fn();
 		render(PhotoViewer, {
@@ -78,6 +78,20 @@ describe('PhotoViewer', () => {
 		await user.keyboard('{Escape}');
 		await user.keyboard('{Escape}');
 		expect(onclose).toHaveBeenCalledOnce();
+	});
+
+	it('keeps the photographer thread closed when the photo has no comment', () => {
+		render(PhotoViewer, {
+			proofs,
+			onclose: () => {},
+			commentCount: () => 0,
+			thread: createRawSnippet(() => ({ render: () => '<p>Thread content</p>' }))
+		});
+
+		expect(screen.queryByText('Thread content')).toBeNull();
+		expect(screen.getByRole('button', { name: /comments/i }).getAttribute('aria-expanded')).toBe(
+			'false'
+		);
 	});
 
 	it('keeps the client thread closed until asked for', async () => {
