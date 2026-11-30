@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
 	import { Archive, ArchiveRestore, Link2, RotateCw, Trash2 } from '@lucide/svelte';
-	import CopyButton from '#lib/components/CopyButton.svelte';
 	import CopyLink from '#lib/components/CopyLink.svelte';
 	import ShareLink from '#lib/components/ShareLink.svelte';
 	import Button from '#lib/components/ui/Button/Button.svelte';
@@ -96,7 +95,13 @@
 	const heading =
 		'mb-2.5 font-sans! text-[0.6875rem] leading-none font-semibold! tracking-[0.08em] text-muted-foreground uppercase';
 	const row =
-		'flex flex-wrap items-center justify-between gap-2.5 border-t border-[#ece3d6] py-3 text-sm last:pb-0 [h3+&]:border-t-0 [h3+&]:pt-0.5';
+		'flex flex-wrap items-center justify-between gap-2.5 border-t border-[#ece3d6] py-3 text-sm last:pb-0 [h2+&]:border-t-0 [h2+&]:pt-0.5';
+	// The access code reads like the client link but stays on its row, beside the switch.
+	const codeField = '-my-1.5 w-36 flex-none flex-nowrap';
+	const codeInputClass =
+		'h-8 py-0 pl-3 text-left font-semibold tracking-[0.18em] text-muted-foreground';
+	const codeCopyClass = 'top-1/2 right-1';
+	const codeStatusClass = 'absolute top-full right-0 mt-1 text-xs whitespace-nowrap text-danger';
 
 	async function commit(changes: GalleryChanges, revert: () => void) {
 		if (!(await onsave(changes))) revert();
@@ -118,7 +123,8 @@
 
 	/** While typing, a half-typed value is left alone; leaving the field is where it is judged. */
 	function saveIncluded(leaving: boolean) {
-		const count = included;
+		const count = included === 0 ? null : included;
+		if (count === null) included = null;
 		const revert = () => {
 			if (leaving || included === count) {
 				includedDirty = false;
@@ -260,11 +266,9 @@
 	}
 </script>
 
-<div class="grid max-w-3xl gap-4">
-	<h2 class="text-2xl leading-tight">{m.tab_settings()}</h2>
-
+<div data-slot="gallery-settings" class="grid w-full gap-4">
 	<Card as="section" class={card}>
-		<h3 class={heading}>{m.settings_general()}</h3>
+		<h2 class={heading}>{m.settings_general()}</h2>
 		<div class={row}>
 			<Label for="shoot-date" class="shrink-0 text-foreground">{m.shoot_date_label()}</Label>
 			<DatePicker
@@ -297,8 +301,10 @@
 			<Input
 				id="included"
 				type="number"
-				min="1"
+				min="0"
 				step="1"
+				placeholder="–"
+				aria-describedby="included-hint"
 				class="min-h-0 w-24 rounded-lg bg-white px-2 py-1.5 text-center text-sm font-semibold [&::-webkit-inner-spin-button]:opacity-100"
 				bind:value={included}
 				disabled={delivered}
@@ -311,11 +317,12 @@
 					saveIncluded(true);
 				}}
 			/>
+			<span id="included-hint" class="sr-only">{m.settings_included_hint()}</span>
 		</div>
 	</Card>
 
 	<Card as="section" class={card}>
-		<h3 class={heading}>{m.settings_privacy_protection()}</h3>
+		<h2 class={heading}>{m.settings_privacy_protection()}</h2>
 		<div class={row}>
 			<span class="text-foreground">{m.copy_link_label()}</span>
 			{#if shareToken}
@@ -324,7 +331,6 @@
 				</div>
 			{:else}
 				<div class="flex flex-wrap items-center gap-2.5">
-					<span class="text-sm text-muted-foreground">{m.settings_not_shared()}</span>
 					<Button
 						data-share-trigger
 						variant="outline"
@@ -340,59 +346,67 @@
 		</div>
 		{#if shareToken}
 			{#if lockedAccessCode !== null}
-				<div class={row}>
+				<div class={cn(row, 'flex-nowrap')}>
 					<span class="text-foreground">{m.settings_access_code()}</span>
 					<CopyLink
 						link={lockedAccessCode}
 						label={m.settings_access_code_label()}
-						class="items-center gap-y-1.5"
-						inputClass="w-28 flex-none py-1.5 text-center font-semibold tracking-[0.18em] text-foreground"
-						buttonClass="min-w-24"
-						statusClass="basis-full text-xs text-danger"
+						class={codeField}
+						inputClass={codeInputClass}
+						buttonClass={codeCopyClass}
+						statusClass={codeStatusClass}
 					/>
 				</div>
 			{:else}
 				<div class={cn(row, 'flex-nowrap')}>
-					<Label for="access-code-switch" class="text-foreground">{m.settings_access_code()}</Label>
-					<div class="flex items-center gap-2">
-						<span id={codeLockedReasonId} class="text-end text-xs text-muted-foreground">
+					<div class="grid min-w-0 gap-1">
+						<Label for="access-code-switch" class="text-foreground">
+							{m.settings_access_code()}
+						</Label>
+						<span id={codeLockedReasonId} class="text-xs text-muted-foreground">
 							{m.settings_access_code_none_locked()}
 						</span>
-						<Switch
-							id="access-code-switch"
-							checked={false}
-							aria-describedby={codeLockedReasonId}
-							disabled
-						/>
 					</div>
+					<Switch
+						id="access-code-switch"
+						checked={false}
+						aria-describedby={codeLockedReasonId}
+						disabled
+					/>
 				</div>
 			{/if}
 		{:else}
-			<div class={row}>
-				<Label for="access-code-switch" class="text-foreground">{m.settings_access_code()}</Label>
-				<Switch
-					id="access-code-switch"
-					bind:checked={accessCodeEnabled}
-					onchange={toggleAccessCode}
-				/>
-				{#if accessCodeEnabled}
-					<div class="mt-1 flex basis-full flex-wrap items-center justify-end gap-2">
-						<Input
+			<div class={cn(row, 'flex-nowrap')}>
+				<Label for="access-code-switch" class="min-w-0 text-foreground">
+					{m.settings_access_code()}
+				</Label>
+				<div class="grid shrink-0 grid-cols-[2rem_9rem_2.375rem] items-center gap-2">
+					{#if accessCodeEnabled}
+						<Button
+							variant="ghost"
+							size="sm"
+							aria-label={m.settings_access_code_generate()}
+							title={m.settings_access_code_generate()}
+							class="-my-1.5 size-8 min-h-0! shrink-0 rounded-full p-0 text-muted-foreground hover:text-foreground"
+							onclick={regenerateAccessCode}
+						>
+							<RotateCw size={15} aria-hidden="true" />
+						</Button>
+						<CopyLink
 							id="access-code-input"
 							bind:ref={codeInput}
-							type="text"
+							readonly={false}
+							link={accessCodeDraft}
+							label={m.settings_access_code_label()}
+							copyDisabled={!ACCESS_CODE_RE.test(accessCodeDraft)}
 							inputmode="numeric"
 							pattern="[0-9]{6}"
 							maxlength={6}
 							placeholder="000000"
-							aria-label={m.settings_access_code_label()}
-							value={accessCodeDraft}
 							oninput={(event) => {
-								const digits = (event.currentTarget as HTMLInputElement).value
-									.replace(/\D/g, '')
-									.slice(0, 6);
+								const digits = event.currentTarget.value.replace(/\D/g, '').slice(0, 6);
 								setAccessCodeDraft(true, digits);
-								(event.currentTarget as HTMLInputElement).value = digits;
+								event.currentTarget.value = digits;
 								accessCodeDirty = true;
 								if (ACCESS_CODE_RE.test(digits)) {
 									schedule('access_code', () => saveAccessCode(false));
@@ -404,29 +418,19 @@
 								cancel('access_code');
 								saveAccessCode(true, event);
 							}}
-							class="min-h-0 w-28 rounded-lg bg-white px-2.5 py-1.5 text-center font-mono text-sm font-semibold tracking-[0.18em] text-foreground placeholder:text-muted-foreground/40"
+							class={codeField}
+							inputClass="{codeInputClass} cursor-text placeholder:text-muted-foreground/40"
+							buttonClass={codeCopyClass}
+							statusClass={codeStatusClass}
 						/>
-						<Button
-							variant="outline"
-							size="sm"
-							class="min-h-9! shrink-0 bg-white!"
-							onclick={regenerateAccessCode}
-						>
-							<RotateCw
-								size={15}
-								aria-hidden="true"
-								class="mr-1.5"
-							/>{m.settings_access_code_generate()}
-						</Button>
-						<CopyButton
-							value={accessCodeDraft}
-							disabled={!ACCESS_CODE_RE.test(accessCodeDraft)}
-							fallbackInput={codeInput}
-							class="min-w-24"
-							statusClass="basis-full text-right text-xs text-danger"
-						/>
-					</div>
-				{/if}
+					{/if}
+					<Switch
+						id="access-code-switch"
+						class="col-start-3"
+						bind:checked={accessCodeEnabled}
+						onchange={toggleAccessCode}
+					/>
+				</div>
 			</div>
 		{/if}
 		<div class={row}>
@@ -436,7 +440,7 @@
 	</Card>
 
 	<Card as="section" class={card}>
-		<h3 class={heading}>{m.settings_actions()}</h3>
+		<h2 class={heading}>{m.settings_actions()}</h2>
 		<div class={row}>
 			<div class="grid gap-0.5">
 				<span class="font-medium text-foreground">
