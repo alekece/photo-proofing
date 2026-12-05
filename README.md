@@ -341,16 +341,19 @@ The required `Rust dependencies` check covers licenses, bans (including duplicat
 
 The [weekly RustSec ignore review](.github/workflows/rustsec-ignore-review.md) checks each exception on `main` against the default and all-feature dependency graphs. It can propose a ready-for-review PR to remove an obsolete ignore without a dependency bump, or propose a focused upgrade when it resolves a still-applicable advisory. It never auto-merges.
 
-Follow the [shared Superpowers workflow](AGENTS.md#superpowers-delivery-workflow): brainstorm a bounded outcome, approve the written design, plan, implement in an isolated worktree, verify, have fresh code and security reviewers check the change against [REVIEW.md](REVIEW.md), and open a PR that states its risk level. Brainstorming may start without an issue; link an outcome-focused issue before implementation planning. Name branches `<type>/<issue>-slug` with a git-cliff commit type, such as `feat/61-development-workflow`. PRs are squash-merged by the maintainer, or by an agent only when the maintainer explicitly asks. The procedures live in skills under [`.agents/skills/`](.agents/skills/) and the reviewers in [`.github/agents/`](.github/agents/).
+Follow the [issue-to-PR workflow](WORKFLOW.md): implement a clear issue in an isolated worktree, verify before
+pushing, and use fresh reviewers after opening the PR. [REVIEW.md](REVIEW.md) defines review policy and risk.
+During the pilot, approvals are observe-only and merging stays with the maintainer.
 
 Keep requirements, release acceptance, significant decisions, and implementation details in their respective documents, following [AGENTS.md](AGENTS.md#documentation-and-development-workflow). Preserve committed approved designs. Implementation plans stay untracked in `docs/plans/`; keep lasting decisions in permanent records or the PR. Product requirements and release scope changes require approval.
 
 ### Repository settings
 
-GitHub enforces green, up-to-date CI and resolved conversations. The PR's risk level only sets review depth, following [AGENTS.md](AGENTS.md#superpowers-delivery-workflow). A maintainer configures these by hand:
+GitHub enforces green, up-to-date CI and resolved conversations. The PR's risk level sets review depth under
+[REVIEW.md](REVIEW.md). A maintainer configures these by hand:
 
 - **Ruleset** `Protect main` (Settings → Rules → Rulesets): active, targets the default branch, empty bypass list.
-  - Require a pull request before merging, with 0 required approvals (agents push with the maintainer's account, which cannot approve its own PRs).
+  - Require a pull request before merging, with 0 required approvals. An author cannot approve their own PR.
   - Require status checks to pass, and require branches to be up to date before merging. Required checks: `Detect changes`, `Deployment checks`, `Rust format`, `Rust clippy`, `Rust dependencies`, `Rust tests`, `Web format`, `Web lint and check`, `Web dependencies`, `Web tests`, `Web build`. CI skips jobs a PR does not affect, and a skipped job counts as passed. The image builds are not required: their matrix check names differ when skipped.
   - Require conversation resolution before merging, so an unresolved inline review comment blocks the merge. A plain PR comment does not.
   - Block force pushes and restrict deletions.
