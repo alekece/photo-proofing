@@ -1,6 +1,10 @@
 # Review Guide
 
-Fresh reviewers read this file before reviewing a change (see the [delivery workflow](AGENTS.md#superpowers-delivery-workflow)): the [`code-reviewer`](.github/agents/code-reviewer.md) reads the rules learned from review, "Check strictly", "Findings" and "Risk levels", and the [`security-reviewer`](.github/agents/security-reviewer.md) reads "Security review", "Findings" and "Risk levels". It holds what `AGENTS.md` does not: rules learned from the maintainer's past reviews, the security review, and how risky a change is. `AGENTS.md` and its nested files still hold the development conventions; this file links to them instead of copying them.
+Fresh reviewers use the trusted base-branch version of this file (see [Code Review](WORKFLOW.md#code-review)).
+The [`code-reviewer`](.github/agents/code-reviewer.md) reads the rules learned from review, "Check strictly",
+"Findings" and "Risk levels". The [`security-reviewer`](.github/agents/security-reviewer.md) reads "Security review",
+"Findings" and "Risk levels". This file holds the review policy; `AGENTS.md` and its nested files hold the
+development conventions.
 
 ## Rules learned from review
 

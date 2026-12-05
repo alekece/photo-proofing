@@ -4,12 +4,29 @@ These rules apply to the SvelteKit/TypeScript frontend. They add to the reposito
 
 ## Visual workflow
 
-Follow the root Superpowers workflow and keep the discussion proportional to the change. For ordinary screen work, read the [UI guide](../docs/designs/ui/DESIGN.md) first, then the screen's design and pictures. Open the [prototype](../docs/designs/ui/prototype.html) to check behaviour and motion. Follow the [frontend design system](../docs/designs/2026-10-31-frontend-design-system-design.md) for tooling and component decisions.
+Follow the [delivery workflow](../WORKFLOW.md) and keep the discussion proportional to the change.
+For ordinary screen work, read the [UI guide](../docs/designs/ui/DESIGN.md), then the screen's design and pictures.
+Use the [prototype](../docs/designs/ui/prototype.html) where it still reflects behaviour and motion.
+Follow the [frontend design system](../docs/designs/2026-10-31-frontend-design-system-design.md) for tooling and
+component decisions.
 
-Choose the skill for the question, not all three in sequence: `ui-ux-pro-max` for visual direction, layout, usability and accessibility; `design-system` for shared tokens, states and variants; `ui-styling` for implementing the decision in Svelte and Tailwind. Their suggestions do not override the approved design.
+`ui-ux-pro-max` is an optional toolbox for new visual directions or UX audits, not an authority for routine UI work.
+Use `design-system` for work that needs help with shared tokens, states or variants, and `ui-styling` when the task
+needs styling guidance. Check the current harness's installed skills before relying on any of them. None overrides
+the approved design or existing product conventions.
+
+Before adding a component, search `web/src/lib/components/ui/` and inspect the consumers of likely candidates.
+Reuse or extend an existing primitive where appropriate. If a new shared component is needed, explain in the PR why
+existing primitives do not fit.
 
 - **A reusable component:** inspect its variants and consumers before editing. When the maintainer wants to tune it visually, share a direct local Storybook link early and iterate on the real component there. If Storybook or a suitable story is unavailable, show the component in the app instead. Change a shared default when its uses should change together; check the affected states and a representative use in the app.
-- **A screen or journey:** reuse the shared components. If buttons crowd a toolbar on a phone, fix the toolbar rather than shrinking buttons across the site. For meaningful visual or interaction changes, use Playwright to inspect the rendered app on phone and desktop. Compare with the approved reference, exercise the affected interactions and fix visible regressions. Use synthetic data in shared previews or screenshots; no blanket snapshot suite is needed.
+- **A screen or journey:** if buttons crowd a toolbar on a phone, fix the toolbar rather than shrinking buttons
+  across the site. For meaningful visual or interaction changes, exercise the affected behaviour with Playwright in the
+  running product at mobile and desktop widths using synthetic data. Report the widths, what you compared and the result
+  in the PR; attach screenshots or clips when they help explain the outcome. No blanket snapshot suite is needed.
+- **A new screen with stale mockups:** the issue's approved mockup defines layout and behaviour. Use a comparable
+  screen in the running product for shared components, tokens and interactions. If these references materially
+  conflict, ask for a decision rather than redesigning the product by accident.
 - **A new page, redesign or UX audit:** the existing design is a baseline, not the required outcome of an explicitly requested audit. Inspect the actual journeys and show what works or falls short. For a new page or significant redesign, show the proposed visual direction and get approval before implementing it.
 
 ## Implementation conventions

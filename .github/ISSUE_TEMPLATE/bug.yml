@@ -1,0 +1,37 @@
+name: Bug
+description: Report behaviour that differs from what should happen.
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What happens today, and who is affected?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: What observable conditions should be true after the fix?
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Verification scenario
+      description: What setup and steps reproduce the problem? Use synthetic data and omit private details.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: What should someone see or be able to do after following those steps?
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Commands or references
+      description: Optional. Include an existing command, a synthetic screenshot, mockup or related link if useful.

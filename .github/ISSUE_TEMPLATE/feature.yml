@@ -1,0 +1,37 @@
+name: Feature
+description: Propose a bounded improvement to the product or project.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who needs this improvement, and what can't they do today?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Which observable outcomes define success? Note any important scope limits.
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Verification scenario
+      description: What setup and steps should someone use to exercise the feature? Use synthetic data.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: What should someone observe at the end of the scenario?
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Commands or references
+      description: Optional. Link an approved mockup, a comparable screen or an existing verification command.
