@@ -4,7 +4,11 @@ These rules apply to the SvelteKit/TypeScript frontend. They add to the reposito
 
 ## Visual workflow
 
-Follow the root Superpowers workflow and keep the discussion proportional to the change. For ordinary screen work, read the [UI guide](../docs/designs/ui/DESIGN.md) first, then the screen's design and pictures. Open the [prototype](../docs/designs/ui/prototype.html) to check behaviour and motion. Follow the [frontend design system](../docs/designs/2026-10-31-frontend-design-system-design.md) for tooling and component decisions.
+Follow the root Superpowers workflow and keep the discussion proportional to the change. For
+ordinary screen work, read the [UI guide](../docs/designs/ui/DESIGN.md) first, then the screen's
+design and pictures. Use Playwright with synthetic data to inspect app behavior and motion. Follow
+the [frontend design system](../docs/designs/2026-10-31-frontend-design-system-design.md) for
+tooling and component decisions.
 
 Choose the skill for the question, not all three in sequence: `ui-ux-pro-max` for visual direction, layout, usability and accessibility; `design-system` for shared tokens, states and variants; `ui-styling` for implementing the decision in Svelte and Tailwind. Their suggestions do not override the approved design.
 
