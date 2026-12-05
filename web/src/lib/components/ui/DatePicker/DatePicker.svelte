@@ -61,18 +61,18 @@
 		{ label: () => m.date_preset_1_year(), duration: { years: 1 } }
 	];
 
-	function pick(day: DateValue | undefined) {
-		open = false;
+	function pick(day: DateValue | undefined, close: () => void) {
+		close();
 
 		if (day && day.toString() !== value) onchange(day.toString());
 	}
 
-	function pickPreset(duration: DateDuration) {
-		pick(today(getLocalTimeZone()).add(duration));
+	function pickPreset(duration: DateDuration, close: () => void) {
+		pick(today(getLocalTimeZone()).add(duration), close);
 	}
 
-	function clear() {
-		open = false;
+	function clear(close: () => void) {
+		close();
 		onchange(null);
 	}
 </script>
@@ -96,41 +96,43 @@
 			{value ? formatFullDate(value, 'UTC', 'medium') : placeholder}
 		</span>
 	{/snippet}
-	<div class={cn(presets && 'flex flex-col sm:flex-row')}>
-		{#if presets}
-			<div
-				class="grid grid-cols-2 gap-1 border-b border-border p-1.5 sm:order-last sm:flex sm:w-36 sm:shrink-0 sm:flex-col sm:border-b-0 sm:border-l"
-			>
-				{#each relativePresets as preset (preset.label())}
-					<button
-						type="button"
-						class="rounded-control px-2.5 py-1.5 text-left text-xs font-medium whitespace-nowrap text-foreground hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-focus sm:text-sm"
-						onclick={() => pickPreset(preset.duration)}
-					>
-						{preset.label()}
-					</button>
-				{/each}
-			</div>
-		{/if}
-		<div>
-			<Calendar
-				value={selected}
-				onValueChange={pick}
-				{minValue}
-				locale={dateLocale()}
-				weekStartsOn={getLocale() === 'fr' ? 1 : 0}
-			/>
-			{#if clearable && value}
-				<div class="flex justify-end border-t border-border px-2 pt-1 pb-1">
-					<button
-						type="button"
-						class="rounded-control px-2 py-1 text-sm text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
-						onclick={clear}
-					>
-						{m.date_clear()}
-					</button>
+	{#snippet children({ close })}
+		<div class={cn(presets && 'flex flex-col sm:flex-row')}>
+			{#if presets}
+				<div
+					class="grid grid-cols-2 gap-1 border-b border-border p-1.5 sm:order-last sm:flex sm:w-36 sm:shrink-0 sm:flex-col sm:border-b-0 sm:border-l"
+				>
+					{#each relativePresets as preset (preset.label())}
+						<button
+							type="button"
+							class="rounded-control px-2.5 py-1.5 text-left text-xs font-medium whitespace-nowrap text-foreground hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-focus sm:text-sm"
+							onclick={() => pickPreset(preset.duration, close)}
+						>
+							{preset.label()}
+						</button>
+					{/each}
 				</div>
 			{/if}
+			<div>
+				<Calendar
+					value={selected}
+					onValueChange={(day) => pick(day, close)}
+					{minValue}
+					locale={dateLocale()}
+					weekStartsOn={getLocale() === 'fr' ? 1 : 0}
+				/>
+				{#if clearable && value}
+					<div class="flex justify-end border-t border-border px-2 pt-1 pb-1">
+						<button
+							type="button"
+							class="rounded-control px-2 py-1 text-sm text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
+							onclick={() => clear(close)}
+						>
+							{m.date_clear()}
+						</button>
+					</div>
+				{/if}
+			</div>
 		</div>
-	</div>
+	{/snippet}
 </Popover>

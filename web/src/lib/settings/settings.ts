@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { requestJson } from '#lib/http.js';
+import { locales, type Locale } from '#lib/paraglide/runtime.js';
 import { rgbHexSchema } from './color.js';
 
 export const MARKS = ['name', 'logo', 'both'] as const;
@@ -21,6 +22,7 @@ export type Quality = (typeof QUALITIES)[number];
 
 /** Workspace settings shared by every gallery. */
 export type WorkspaceSettings = {
+	language: Locale;
 	studioMode: (typeof MODES)[number];
 	studioPalette: (typeof PALETTES)[number];
 	studioName: string;
@@ -46,6 +48,7 @@ export type WorkspaceSettings = {
 };
 
 export const DEFAULT_SETTINGS: WorkspaceSettings = {
+	language: 'en',
 	studioMode: 'full_image',
 	studioPalette: 'warm',
 	studioName: '',
@@ -85,6 +88,7 @@ export function qualityChanged(a: WorkspaceSettings, b: WorkspaceSettings) {
 export function settingsChanged(a: WorkspaceSettings, b: WorkspaceSettings) {
 	return (
 		watermarkChanged(a, b) ||
+		a.language !== b.language ||
 		a.studioMode !== b.studioMode ||
 		a.studioPalette !== b.studioPalette ||
 		qualityChanged(a, b) ||
@@ -109,6 +113,7 @@ export function normalizeWatermarkHex(value: string): string | null {
 }
 
 const settingsResponseSchema = v.object({
+	language: v.optional(v.picklist(locales), DEFAULT_SETTINGS.language),
 	studio_mode: v.optional(v.picklist(MODES), 'full_image'),
 	studio_palette: v.optional(v.picklist(PALETTES), 'warm'),
 	studio_name: v.string(),
@@ -134,6 +139,7 @@ function toWorkspaceSettings(
 	logoUrl: string
 ): WorkspaceSettings {
 	return {
+		language: settings.language,
 		studioName: settings.studio_name,
 		studioMode: settings.studio_mode,
 		studioPalette: settings.studio_palette,
@@ -176,8 +182,38 @@ function logoChange(next: string | null, saved: string | null) {
 export class SettingsApi {
 	constructor(private fetcher: typeof fetch = (...args) => fetch(...args)) {}
 
-	/** Saves every setting; `saved` is what the server holds now, so a removal can be told. */
-	async save(settings: WorkspaceSettings, saved: WorkspaceSettings): Promise<WorkspaceSettings> {
+	/**
+	 * Saves every setting; `saved` is what the server holds now, so a removal can be told. The
+	 * language is stored first and reported through `onlanguage`, even if the rest then fails.
+	 */
+	async save(
+		settings: WorkspaceSettings,
+		saved: WorkspaceSettings,
+		onlanguage?: (language: Locale) => void
+	): Promise<WorkspaceSettings> {
+		const languageOnly =
+			settings.language !== saved.language &&
+			!settingsChanged(settings, { ...saved, language: settings.language });
+
+		if (settings.language !== saved.language) {
+			const stored = await requestJson(
+				'/api/v1/settings/language',
+				{ method: 'PUT', body: JSON.stringify({ language: settings.language }) },
+				v.object({ language: v.picklist(locales) }),
+				this.fetcher
+			);
+
+			saved = { ...saved, language: stored.language };
+			onlanguage?.(stored.language);
+		}
+
+		if (languageOnly) return saved;
+
+		return { ...(await this.#saveStudio(settings, saved)), language: saved.language };
+	}
+
+	/** Saves everything but the language, which has its own route. */
+	async #saveStudio(settings: WorkspaceSettings, saved: WorkspaceSettings) {
 		const changedDisplay =
 			settings.studioMode !== saved.studioMode || settings.studioPalette !== saved.studioPalette;
 

@@ -4,8 +4,9 @@ Issue: [#269](https://github.com/alekece/photo-proofing/issues/269)
 
 ## Problem
 
-The gallery side nav is 18.75rem (300 px, as in `docs/designs/ui/prototype.html`) from `md` up. The
-Client link card (Copy link control, see `ShareLink`) and the Open until / Included photos rows feel cramped.
+The gallery side nav is 18.75rem (300 px, as in the then-current interactive prototype) from `md`
+up. The Client link card (Copy link control, see `ShareLink`) and the Open until / Included photos
+rows feel cramped.
 
 ## Decision
 

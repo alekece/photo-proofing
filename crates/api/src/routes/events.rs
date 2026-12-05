@@ -10,8 +10,8 @@
 
 use std::time::SystemTime;
 
+use actix_sse::{self as sse, Sse};
 use actix_web::{Responder, get, web::Data};
-use actix_web_lab::sse::{self, Sse};
 use futures_util::{
     future,
     stream::{self, Stream, StreamExt},
@@ -139,14 +139,22 @@ impl From<Broadcast> for sse::Event {
 
         match broadcast {
             // Ids and a status always serialize; were that to change, a refetch is still correct.
-            Broadcast::Photo(event) => sse::Data::new_json(event)
-                .map_or_else(|_| resync(), |data| data.event("photo").into()),
-            Broadcast::Favorites(event) => sse::Data::new_json(event)
-                .map_or_else(|_| resync(), |data| data.event("favorites").into()),
-            Broadcast::Export(event) => sse::Data::new_json(event)
-                .map_or_else(|_| resync(), |data| data.event("export").into()),
-            Broadcast::Notification(event) => sse::Data::new_json(event)
-                .map_or_else(|_| resync(), |data| data.event("notification").into()),
+            Broadcast::Photo(event) => serde_json::to_string(&event).map_or_else(
+                |_| resync(),
+                |json| sse::Data::new(json).event("photo").into(),
+            ),
+            Broadcast::Favorites(event) => serde_json::to_string(&event).map_or_else(
+                |_| resync(),
+                |json| sse::Data::new(json).event("favorites").into(),
+            ),
+            Broadcast::Export(event) => serde_json::to_string(&event).map_or_else(
+                |_| resync(),
+                |json| sse::Data::new(json).event("export").into(),
+            ),
+            Broadcast::Notification(event) => serde_json::to_string(&event).map_or_else(
+                |_| resync(),
+                |json| sse::Data::new(json).event("notification").into(),
+            ),
             Broadcast::Resync => resync(),
         }
     }

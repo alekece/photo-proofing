@@ -58,6 +58,10 @@ See the [approved studio examples](../../2026-11-22-photographer-studio-design.m
 
 No hero: a warm neutral placeholder instead of the photo. Clicking the card opens the gallery.
 
+The grid uses the available width after the workspace rail: two columns below 58 rem, three
+from 58 rem, and four from 78 rem. Expanding the rail can reduce the column count so glass
+captions stay inside their images.
+
 ## Toolbar
 
 - **Search** filters by title as you type and highlights the match.
@@ -68,10 +72,13 @@ No hero: a warm neutral placeholder instead of the photo. Clicking the card open
 
 ## Notifications
 
-The bell opens a panel: one row per gallery with unread activity (thumbnail, title, what
-happened, how long ago) and a **Mark all as read** link (disabled when nothing is unread).
-Clicking a row opens the gallery and marks it read. Opening the panel marks nothing. Empty:
-"Nothing new."
+The bell opens a compact panel of recent activity, including read notifications. Each row has a
+thumbnail, gallery title, activity summary and relative time; unread rows have a dot and a bolder
+title. In the desktop rail, its entry sits below Settings. On a phone, the bell stays beside
+the brand. Opening the panel marks nothing. Clicking a row opens the gallery and marks its activity
+read. **Mark all as read** clears the dots and bell count without closing the panel or removing
+rows, and is disabled when nothing is unread. The close button is in the top-right corner.
+Empty: "Nothing new."
 
 ## Account menu
 
@@ -80,7 +87,8 @@ use ink text on the panel colour with a light hover, never link blue.
 
 ## New gallery
 
-A dialog asking for the title only, then the new gallery opens on its Photos tab.
+A dialog asking for the title and an optional shoot date, initially today in the browser's
+local timezone. The date can be changed or cleared. The new gallery opens on its Photos tab.
 
 ## Empty workspace
 
