@@ -44,6 +44,7 @@ around them.
 | Panel           | `#fbf8f3` | Cards, dialogs, menus                                     |
 | Line            | `#e0d6c8` | Borders, dividers                                         |
 | Accent          | `#b5381f` | Errors, destructive actions, over-allowance count, hearts |
+| Terracotta      | `#9d4f3b` | Current step, over-allowance count on gallery cards       |
 | Ok              | `#3f6b4a` | Done steps, "Saved"                                       |
 | Warning on dark | `#ffb59f` | Warnings on photos and dark surfaces                      |
 | Dark            | `#16120f` | Viewer, preview frame, client empty states                |
@@ -70,7 +71,7 @@ around them.
   are red toasts with a short reason and, when possible, Retry.
 - **Statuses.** Draft, Prepublish, Publish, plus the flags Expired and Archived.
 - **Selection count.** Only the number ("13 selected"). Over the included allowance it turns
-  bold and accent-coloured; no "extra" count.
+  bold and terracotta (`#c57b62` on the dark caption); no "extra" count.
 - **Hearts.** A white disc with a red heart when favorited; an outline heart on a dark translucent
   disc otherwise.
 - **Photo actions** (upload, delete, hero) live in the Photos tab only; Favorites and Final are

@@ -66,6 +66,7 @@ describe('GalleryCard', () => {
 		});
 
 		expect(container.querySelector('b')?.textContent).toBe('12');
+		expect(container.querySelector('b')?.className).toContain('text-terracotta');
 		rerender({ gallery: gallery({ included_photos: 12 }), query: '' });
 		expect(container.querySelector('b')).toBeNull();
 		rerender({ gallery: gallery({ included_photos: null }), query: '' });

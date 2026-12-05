@@ -51,7 +51,7 @@ See the [approved studio examples](../../2026-11-22-photographer-studio-design.m
 | Status | Line |
 |---|---|
 | Draft | "24 photos" or "No photos yet" |
-| Shared | "48 photos · 13 selected" (count bold accent when over the allowance) |
+| Shared | "48 photos · 13 selected" (count bold terracotta when over the allowance) |
 | Expired | "48 photos · 13 selected · expired 3 days ago" |
 | Delivered | "20 finals · 12 downloaded" or "· all downloaded" |
 | Archived | "20 finals · archived" |
