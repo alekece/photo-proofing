@@ -136,7 +136,9 @@
 							</mark>{:else}{part.text}{/if}{/each}
 				</h2>
 				<p class="media-caption-summary">
-					{#each summary as part, index (index)}{#if part.over}<b class="font-semibold text-danger">
+					{#each summary as part, index (index)}{#if part.over}<b
+								class="font-semibold text-terracotta"
+							>
 								{part.text}
 							</b>{:else}{part.text}{/if}{/each}
 				</p>
@@ -217,6 +219,6 @@
 		text-overflow: ellipsis;
 	}
 	:global([data-studio-mode='full_image'] .gallery-caption b) {
-		color: var(--color-warning-on-dark);
+		color: var(--color-terracotta-border);
 	}
 </style>
