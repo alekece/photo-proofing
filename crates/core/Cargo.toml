@@ -15,7 +15,7 @@ derive_more.workspace = true
 thiserror.workspace = true
 humantime = "2.4.0"
 url = { version = "2.5.8", features = ["serde"] }
-email_address = "0.2"
+email_address = "0.3"
 base64.workspace = true
 hmac.workspace = true
 rand.workspace = true
